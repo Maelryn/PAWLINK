@@ -7,6 +7,7 @@ import '../../features/adopt/presentation/adopt_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
 import '../../features/report/presentation/report_screen.dart';
 import '../../features/services/presentation/service_detail_screen.dart';
@@ -28,6 +29,7 @@ abstract final class AppRoutes {
   static const settings = '/parametres';
   static const login = '/connexion';
   static const register = '/inscription';
+  static const notifications = '/notifications';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -112,6 +114,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.register,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const NotificationsScreen(),
       ),
     ],
   );

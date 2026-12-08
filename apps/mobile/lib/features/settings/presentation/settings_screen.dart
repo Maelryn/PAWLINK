@@ -68,6 +68,12 @@ class SettingsScreen extends ConsumerWidget {
               const _SectionLabel('Application'),
               _Group(
                 children: [
+                  _ActionRow(
+                    icon: 'bell.svg',
+                    label: 'Notifications',
+                    onTap: () => context.push(AppRoutes.notifications),
+                  ),
+                  const _Divider(),
                   const _InfoRow(
                     icon: 'settings.svg',
                     title: 'Version',

@@ -142,6 +142,30 @@ class ApiClient {
 
   Future<void> delete(String path) => _send(() => dio.delete<dynamic>(path));
 
+  /// Fire-and-forget calls that answer 204 No Content: the body (empty) is
+  /// ignored instead of being parsed as JSON.
+  Future<void> patchVoid(String path) =>
+      _sendVoid(() => dio.patch<dynamic>(path));
+
+  Future<void> postVoid(String path) =>
+      _sendVoid(() => dio.post<dynamic>(path));
+
+  Future<void> _sendVoid(Future<Response<dynamic>> Function() call) async {
+    try {
+      await call();
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      if (status != null && status >= 400) {
+        throw ApiException.fromResponse(status, error.response?.data);
+      }
+      throw ApiException(
+        status: 0,
+        code: 'NETWORK_ERROR',
+        message: _networkMessage(error),
+      );
+    }
+  }
+
   Future<Map<String, dynamic>> _send(
     Future<Response<dynamic>> Function() call,
   ) async {
@@ -168,6 +192,7 @@ class ApiClient {
 
   static Map<String, dynamic> _asMap(Object? data) {
     if (data == null) return const {};
+    if (data is String && data.trim().isEmpty) return const {};
     if (data is Map<String, dynamic>) return data;
     if (data is Map) return Map<String, dynamic>.from(data);
     throw const FormatException('expected a JSON object');

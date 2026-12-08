@@ -42,6 +42,8 @@ class AdoptScreen extends ConsumerWidget {
                   // Settings has no destination yet.
                   BrandHeader(
                     onSettings: () => context.push(AppRoutes.settings),
+                    onNotifications:
+                        () => context.push(AppRoutes.notifications),
                   ),
                   const _TitleRow(),
                 ],
