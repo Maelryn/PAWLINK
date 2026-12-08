@@ -30,7 +30,8 @@ class ApiClient {
     String? baseUrl,
     String? cookieDirectory,
   }) async {
-    final root = cookieDirectory ?? (await getApplicationSupportDirectory()).path;
+    final root =
+        cookieDirectory ?? (await getApplicationSupportDirectory()).path;
     final jar = PersistCookieJar(
       ignoreExpires: false,
       storage: FileStorage('$root/cookies'),
@@ -136,6 +137,9 @@ class ApiClient {
   Future<Map<String, dynamic>> patchJson(String path, {Object? body}) =>
       _send(() => dio.patch<dynamic>(path, data: body));
 
+  Future<Map<String, dynamic>> putJson(String path, {Object? body}) =>
+      _send(() => dio.put<dynamic>(path, data: body));
+
   Future<void> delete(String path) => _send(() => dio.delete<dynamic>(path));
 
   Future<Map<String, dynamic>> _send(
@@ -175,14 +179,13 @@ class ApiClient {
         if (entry.value != null) entry.key: entry.value,
   };
 
-  static String _networkMessage(DioException error) =>
-      switch (error.type) {
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.sendTimeout ||
-        DioExceptionType.receiveTimeout =>
-          'Le serveur met trop de temps à répondre.',
-        DioExceptionType.connectionError =>
-          'Impossible de joindre le serveur. Vérifie qu\'il tourne et l\'adresse API.',
-        _ => 'Erreur réseau : ${error.message ?? error.type.name}',
-      };
+  static String _networkMessage(DioException error) => switch (error.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.sendTimeout ||
+    DioExceptionType
+        .receiveTimeout => 'Le serveur met trop de temps à répondre.',
+    DioExceptionType.connectionError =>
+      'Impossible de joindre le serveur. Vérifie qu\'il tourne et l\'adresse API.',
+    _ => 'Erreur réseau : ${error.message ?? error.type.name}',
+  };
 }

@@ -7,7 +7,9 @@ class FakeAdoptionRepository implements AdoptionRepository {
   FakeAdoptionRepository({
     this.viewerId = 'me',
     List<AdoptionRequest> requests = const [],
+    Set<String> favorites = const {},
   }) : _requests = [...requests],
+       _favorites = {...favorites},
        _profiles = _seed();
 
   /// Every request state reachable in the app: Loulou (a5) accepted, Pacha
@@ -42,6 +44,7 @@ class FakeAdoptionRepository implements AdoptionRepository {
   final String viewerId;
   final List<AdoptionRequest> _requests;
   final List<AdoptionProfile> _profiles;
+  final Set<String> _favorites;
 
   /// Shown to the owner once they accept; auth is not wired yet.
   static const _viewerPhone = '+213 555 00 00 02';
@@ -117,6 +120,14 @@ class FakeAdoptionRepository implements AdoptionRepository {
       status: RequestStatus.cancelled,
       createdAt: r.createdAt,
     );
+  }
+
+  @override
+  Future<Set<String>> favorites() async => Set.unmodifiable(_favorites);
+
+  @override
+  Future<void> setFavorite(String adoptionId, {required bool saved}) async {
+    saved ? _favorites.add(adoptionId) : _favorites.remove(adoptionId);
   }
 
   bool _isReserved(AdoptionProfile p) =>

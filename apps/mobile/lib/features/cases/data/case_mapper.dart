@@ -1,3 +1,4 @@
+import '../../../core/api/api_media.dart';
 import '../../adopt/data/adoption_models.dart' show GeoPoint, Species, UserLite;
 import '../../services/data/service_models.dart' show ServiceType;
 import 'case_models.dart';
@@ -22,7 +23,7 @@ class CaseMapper {
       status: _status(json['status']),
       triage: _enum(Triage.values, json['triage'], Triage.monitoring),
       location: _location(json['location']),
-      photos: _strings(json['photos']),
+      photos: resolveMediaUrls(_strings(json['photos'])),
       description: _string(json['description']) ?? '',
       conditionTags: _strings(json['conditionTags']),
       reporter: _user(json['reporter']),
