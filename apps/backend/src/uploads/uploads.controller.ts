@@ -1,4 +1,4 @@
-import { Controller, HttpCode, HttpStatus, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Controller, HttpCode, HttpStatus, Post, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
@@ -10,8 +10,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import { CurrentUser } from '../common/decorators/auth.decorators';
 import type { CloudinarySignature } from './cloudinary';
+import { LocalStorageService } from './local-storage.service';
 import { MAX_UPLOAD_BYTES, UploadsService, type ProbeResult, type UploadedFile as UploadedPhoto } from './uploads.service';
 
 /**
@@ -24,7 +26,10 @@ import { MAX_UPLOAD_BYTES, UploadsService, type ProbeResult, type UploadedFile a
 @ApiBearerAuth()
 @Controller('uploads')
 export class UploadsController {
-  constructor(private readonly uploads: UploadsService) {}
+  constructor(
+    private readonly uploads: UploadsService,
+    private readonly storage: LocalStorageService,
+  ) {}
 
   @Post('probe')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } }))
@@ -54,6 +59,39 @@ export class UploadsController {
     @UploadedFile() file: UploadedPhoto,
   ): Promise<ProbeResult> {
     return this.uploads.probe(user.sub, file);
+  }
+
+  @Post('photo')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } }))
+  @HttpCode(HttpStatus.CREATED)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiOperation({
+    summary: 'Store a case photo on this machine (no Cloudinary)',
+    description:
+      'The Cloudinary-free path: reads EXIF + dHash like `/uploads/probe`, writes the original ' +
+      'bytes under `apps/Photos` (PHOTOS_DIR), and answers the URL the API serves it from. ' +
+      'Pass `url` to `POST /cases` as one of `photos`, and `probeId` in `probeIds`.',
+  })
+  @ApiCreatedResponse({ description: '`{ probeId, exif, dHash, path, url, bytes }`.' })
+  async storePhoto(
+    @CurrentUser() user: { sub: string },
+    @UploadedFile() file: UploadedPhoto,
+    @Req() req: Request,
+  ): Promise<ProbeResult & { path: string; url: string; bytes: number }> {
+    const probe = await this.uploads.probe(user.sub, file);
+    const stored = await this.storage.save(file);
+    // The client reached us at this host (10.0.2.2 from the emulator, the LAN
+    // address from a phone): reuse it so the URL works from where it was sent.
+    const origin = `${req.protocol}://${req.get('host')}`;
+    return { ...probe, path: stored.path, url: `${origin}${stored.path}`, bytes: stored.bytes };
   }
 
   @Post('signature')

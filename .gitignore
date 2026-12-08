@@ -13,3 +13,6 @@ CLAUDE.md
 # Playwright MCP artifacts
 .playwright-mcp/
 .vercel
+
+# Photos stored on this machine by the API (apps/Photos), not Cloudinary
+apps/Photos/
