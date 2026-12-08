@@ -129,6 +129,10 @@ class ApiClient {
   Future<Map<String, dynamic>> postJson(String path, {Object? body}) =>
       _send(() => dio.post<dynamic>(path, data: body));
 
+  /// Multipart (photos): the file goes as a real upload, not base64.
+  Future<Map<String, dynamic>> postForm(String path, FormData form) =>
+      _send(() => dio.post<dynamic>(path, data: form));
+
   Future<Map<String, dynamic>> patchJson(String path, {Object? body}) =>
       _send(() => dio.patch<dynamic>(path, data: body));
 

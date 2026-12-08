@@ -56,7 +56,8 @@ class CaseActions {
 
   CaseRepository get _repo => _ref.read(caseRepositoryProvider);
 
-  Future<void> addCase(Case newCase) => _repo.addCase(newCase);
+  Future<void> addCase(Case newCase, {List<String> probeIds = const []}) =>
+      _repo.addCase(newCase, probeIds: probeIds);
 
   /// Asks the Carte tab to open [caseId]: centered, with its preview card.
   /// The tab and the search are reset so the case cannot be filtered out.

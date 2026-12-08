@@ -12,6 +12,8 @@ Case buildReportCase({
   required Trust trust,
   required Map<FollowUpId, bool> answers,
   required DateTime now,
+  /// Set when the photo was uploaded: the API only stores absolute URLs.
+  String? photoUrl,
 }) {
   final position = draft.position!;
   final species = draft.species!;
@@ -37,7 +39,7 @@ Case buildReportCase({
     status: CaseStatus.open,
     triage: analysis.triage,
     location: GeoPoint(lat: position.lat, lng: position.lng, address: address),
-    photos: [if (draft.photoPath != null) draft.photoPath!],
+    photos: [if (photoUrl ?? draft.photoPath case final photo?) photo],
     description:
         typedDescription.isNotEmpty ? typedDescription : tagText.join(', '),
     conditionTags: draft.tags,

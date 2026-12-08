@@ -2,13 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/api/api_exception.dart';
 import '../../core/map/algeria.dart';
 import '../../core/map/user_location.dart';
 import '../adopt/data/adoption_models.dart' show Species, UserLite;
+import '../auth/providers.dart';
 import '../cases/data/case_models.dart';
 import '../cases/providers.dart';
 import '../map/presentation/case_format.dart' show speciesLabel;
 import '../services/providers.dart' show currentUserIdProvider;
+import 'data/photo_uploader.dart';
 import 'data/report_case_builder.dart';
 import 'data/report_models.dart';
 import 'data/report_trust.dart';
@@ -296,17 +299,46 @@ class ReportController extends Notifier<ReportState> {
       inAlgeria: Algeria.contains(LatLng(position.lat, position.lng)),
       recentReports: _recentReports(),
     );
+
+    // Before the case is posted, the photo has to exist on the server: the API
+    // only stores absolute URLs, and the probe it returns is what makes the
+    // trust checks (GPS, freshness, duplicate) possible.
+    var photoUrl = _draft.photoPath;
+    final probeIds = <String>[];
+    final uploader = ref.read(photoUploaderProvider);
+    final localPhoto = _draft.photoPath;
+    if (uploader != null && localPhoto != null) {
+      try {
+        final uploaded = await uploader.upload(localPhoto);
+        photoUrl = uploaded.url;
+        probeIds.add(uploaded.probeId);
+      } on ApiException catch (error) {
+        if (!ref.mounted) return;
+        state = state.copyWith(
+          phase: ReportPhase.form,
+          submitting: false,
+          submitError: error.message,
+        );
+        return;
+      }
+    }
+
+    final auth = ref.read(authControllerProvider).user;
     final newCase = buildReportCase(
       draft: _draft,
       speciesName: speciesLabel(_draft.species!),
-      reporter: UserLite(id: ref.read(currentUserIdProvider), name: 'Moi'),
+      reporter: UserLite(
+        id: auth?.id ?? ref.read(currentUserIdProvider),
+        name: auth?.name ?? 'Moi',
+      ),
       analysis: analysis,
       trust: trust,
       answers: answers,
       now: now,
+      photoUrl: photoUrl,
     );
     try {
-      await ref.read(caseActionsProvider).addCase(newCase);
+      await ref.read(caseActionsProvider).addCase(newCase, probeIds: probeIds);
       if (!ref.mounted) return;
       state = state.copyWith(
         phase: ReportPhase.result,

@@ -11,8 +11,8 @@ abstract interface class CaseRepository {
   Stream<List<Case>> watchCases({GeoBounds? bounds});
 
   /// Publishes a new case; the Signaler flow calls it.
-  /// API: POST /cases
-  Future<Case> addCase(Case newCase);
+  /// API: POST /cases — one `probeIds` entry per photo, in the same order.
+  Future<Case> addCase(Case newCase, {List<String> probeIds = const []});
 
   /// The viewer offers to help. An open case becomes in progress; offering
   /// twice changes nothing. Fails on a case that is already resolved.

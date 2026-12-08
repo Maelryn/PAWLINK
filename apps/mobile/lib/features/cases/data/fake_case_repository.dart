@@ -358,14 +358,15 @@ class FakeCaseRepository implements CaseRepository {
   /// The snapshot and the subscription to changes happen in the same step, so
   /// a case added right after someone starts watching is never missed.
   @override
-  Stream<List<Case>> watchCases({GeoBounds? bounds}) => Stream.multi((listener) {
-    listener.add(_snapshot());
-    final changes = _changes.stream.listen(listener.add);
-    listener.onCancel = changes.cancel;
-  });
+  Stream<List<Case>> watchCases({GeoBounds? bounds}) =>
+      Stream.multi((listener) {
+        listener.add(_snapshot());
+        final changes = _changes.stream.listen(listener.add);
+        listener.onCancel = changes.cancel;
+      });
 
   @override
-  Future<Case> addCase(Case newCase) async {
+  Future<Case> addCase(Case newCase, {List<String> probeIds = const []}) async {
     _cases.add(newCase);
     _emit();
     return newCase;

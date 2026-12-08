@@ -5,8 +5,13 @@ import 'data/rating_summary.dart';
 import 'data/service_models.dart';
 import 'data/service_repository.dart';
 
-/// Id of the signed-in user; auth is not wired yet.
-final currentUserIdProvider = Provider<String>((ref) => 'me');
+import '../auth/providers.dart';
+
+/// Id of the signed-in user; `'me'` keeps the demo repositories working.
+final currentUserIdProvider = Provider<String>((ref) {
+  final user = ref.watch(authControllerProvider).user;
+  return user?.id ?? 'me';
+});
 
 final serviceRepositoryProvider = Provider<ServiceRepository>(
   (ref) =>

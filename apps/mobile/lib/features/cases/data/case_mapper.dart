@@ -14,9 +14,10 @@ class CaseMapper {
       id: _string(json['id']) ?? '',
       title: _string(json['title']) ?? '',
       species: _enum(Species.values, json['species'], Species.other),
-      category: _string(json['category']) == 'livestock'
-          ? CaseCategory.livestock
-          : CaseCategory.companion,
+      category:
+          _string(json['category']) == 'livestock'
+              ? CaseCategory.livestock
+              : CaseCategory.companion,
       count: _int(json['count']),
       status: _status(json['status']),
       triage: _enum(Triage.values, json['triage'], Triage.monitoring),
@@ -91,7 +92,11 @@ class CaseMapper {
       if (value.name == rawId) id = value;
     }
     if (id == null) return null;
-    return TrustCheck(id: id, ok: _bool(map['ok']), detail: _string(map['detail']));
+    return TrustCheck(
+      id: id,
+      ok: _bool(map['ok']),
+      detail: _string(map['detail']),
+    );
   }
 
   static AIAnalysis _analysis(Map<String, dynamic> map) => AIAnalysis(
@@ -107,16 +112,19 @@ class CaseMapper {
       for (final raw in _list(map['suggestedServices']))
         if (raw is Map) _suggestedService(Map<String, dynamic>.from(raw)),
     ],
-    suggestedHelpers: map['suggestedHelpers'] == null
-        ? null
-        : [
-            for (final raw in _list(map['suggestedHelpers']))
-              if (raw is Map) _suggestedHelper(Map<String, dynamic>.from(raw)),
-          ],
+    suggestedHelpers:
+        map['suggestedHelpers'] == null
+            ? null
+            : [
+              for (final raw in _list(map['suggestedHelpers']))
+                if (raw is Map)
+                  _suggestedHelper(Map<String, dynamic>.from(raw)),
+            ],
     forcedUrgentByRule: _bool(map['forcedUrgentByRule']) ?? false,
-    followUps: map['followUps'] == null
-        ? null
-        : _enums(FollowUpId.values, map['followUps']),
+    followUps:
+        map['followUps'] == null
+            ? null
+            : _enums(FollowUpId.values, map['followUps']),
     disclaimer: _string(map['disclaimer']) ?? '',
     model: _string(map['model']) ?? '',
   );

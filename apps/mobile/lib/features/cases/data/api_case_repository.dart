@@ -52,7 +52,7 @@ class ApiCaseRepository implements CaseRepository {
   }
 
   @override
-  Future<Case> addCase(Case newCase) async {
+  Future<Case> addCase(Case newCase, {List<String> probeIds = const []}) async {
     final localPhotos = newCase.photos.where((p) => !_isUrl(p)).toList();
     if (localPhotos.isNotEmpty) {
       // The API only stores absolute URLs: a local file must go through
@@ -65,7 +65,13 @@ class ApiCaseRepository implements CaseRepository {
       );
     }
 
-    final json = await _client.postJson('/cases', body: _createBody(newCase));
+    final json = await _client.postJson(
+      '/cases',
+      body: {
+        ..._createBody(newCase),
+        if (probeIds.isNotEmpty) 'probeIds': probeIds,
+      },
+    );
     return CaseMapper.fromJson(json);
   }
 

@@ -306,7 +306,7 @@ class _Overlay extends ConsumerWidget {
                 ),
               ),
               // Settings has no destination yet.
-              BrandHeader(onSettings: () {}),
+              BrandHeader(onSettings: () => context.push(AppRoutes.account)),
             ],
           ),
         ),
