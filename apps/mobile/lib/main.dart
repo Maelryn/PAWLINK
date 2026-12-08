@@ -16,9 +16,16 @@ Future<void> main() async {
   // stay the default so the app never needs a server to start.
   final ApiClient? api = ApiConfig.enabled ? await ApiClient.create() : null;
 
+  // The appearance picked in Paramètres, read before the first frame so the
+  // app opens in the right theme instead of flashing the system one.
+  final savedTheme = await restoreThemeMode();
+
   runApp(
     ProviderScope(
-      overrides: [if (api != null) apiClientProvider.overrideWithValue(api)],
+      overrides: [
+        if (api != null) apiClientProvider.overrideWithValue(api),
+        themeModeProvider.overrideWith(() => ThemeModeNotifier(savedTheme)),
+      ],
       child: const PawLinkApp(),
     ),
   );

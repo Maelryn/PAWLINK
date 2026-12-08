@@ -45,6 +45,7 @@ dependencies:
   cookie_jar: ^4.0.8
   dio_cookie_manager: ^3.2.0
   path_provider: ^2.1.5
+  shared_preferences: ^2.3.3
   flutter_secure_storage: ^10.3.4
   cached_network_image: ^3.4.1
   image_picker: ^1.2.1
