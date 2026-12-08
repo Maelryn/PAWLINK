@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
@@ -14,7 +12,6 @@ import '../../../core/map/user_location.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../shared/widgets/brand_header.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../cases/data/case_models.dart';
 import '../../cases/providers.dart';
@@ -157,8 +154,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               // First read of the API: the box actually on screen.
               _publishBounds(_controller.camera);
             },
-            onPositionChanged: (camera, hasGesture) =>
-                _publishBounds(camera),
+            onPositionChanged: (camera, hasGesture) => _publishBounds(camera),
             onTap: (tapPosition, point) => _deselect(),
           ),
           children: [
@@ -253,14 +249,9 @@ class _Overlay extends ConsumerWidget {
 
   static const double _headerSide = 15;
   static const double _panelSide = 12;
-  static const double _pillBlur = 12;
-  static const double _rowHeight = 42;
-  static const double _pillPadding = 6;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    final brightness = Theme.of(context).brightness;
     final topInset = MediaQuery.paddingOf(context).top;
     final headerTop = topInset > 10 ? topInset : 10.0;
     final selected = ref.watch(selectedCaseProvider);
@@ -269,46 +260,16 @@ class _Overlay extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The search bar takes the place of the brand header: always visible
+        // at the top, even while a case is selected and the panel folds.
         Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: _headerSide,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            _headerSide,
+            headerTop,
+            _headerSide,
+            0,
           ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Make: a glass pill slightly wider than the header content.
-              PositionedDirectional(
-                top: headerTop - _pillPadding,
-                start: -7,
-                end: -7,
-                height: _rowHeight + 2 * _pillPadding,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: AppRadius.fullAll,
-                    boxShadow: AppShadows.soft(brightness),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: AppRadius.fullAll,
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(
-                        sigmaX: _pillBlur,
-                        sigmaY: _pillBlur,
-                      ),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.glass,
-                          borderRadius: AppRadius.fullAll,
-                          border: Border.all(color: colors.glassBorder),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              // Settings has no destination yet.
-              BrandHeader(onSettings: () => context.push(AppRoutes.settings)),
-            ],
-          ),
+          child: const MapSearchField(),
         ),
         // The space between the header and the bottom row: the panel, then
         // the locate button under it. The panel takes what is left after the
