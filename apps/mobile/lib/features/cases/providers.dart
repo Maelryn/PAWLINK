@@ -1,19 +1,52 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_config.dart';
+import '../../../core/api/api_providers.dart';
+import '../../../core/map/geo_bounds.dart';
 import '../services/providers.dart' show currentUserIdProvider;
+import 'data/api_case_repository.dart';
 import 'data/case_models.dart';
 import 'data/case_repository.dart';
 import 'data/fake_case_repository.dart';
 
-final caseRepositoryProvider = Provider<CaseRepository>(
-  (ref) => FakeCaseRepository.demo(viewerId: ref.watch(currentUserIdProvider)),
+/// The visible map box, pushed by the map screen. The API-backed repository
+/// only asks for what the user can see.
+class MapBoundsNotifier extends Notifier<GeoBounds?> {
+  Timer? _debounce;
+
+  @override
+  GeoBounds? build() {
+    ref.onDispose(() => _debounce?.cancel());
+    return null;
+  }
+
+  /// Pans fire continuously: wait until the camera rests before refetching.
+  void update(GeoBounds bounds) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () => state = bounds);
+  }
+}
+
+final mapBoundsProvider = NotifierProvider<MapBoundsNotifier, GeoBounds?>(
+  MapBoundsNotifier.new,
 );
+
+final caseRepositoryProvider = Provider<CaseRepository>((ref) {
+  if (ApiConfig.on(ApiFeature.cases)) {
+    return ApiCaseRepository(ref.watch(apiClientProvider));
+  }
+  return FakeCaseRepository.demo(viewerId: ref.watch(currentUserIdProvider));
+});
 
 /// Every case, live: a case added through the repository (the Signaler flow)
 /// or changed (someone offers help) reaches every screen watching this.
-final casesProvider = StreamProvider<List<Case>>(
-  (ref) => ref.watch(caseRepositoryProvider).watchCases(),
-);
+final casesProvider = StreamProvider<List<Case>>((ref) {
+  return ref
+      .watch(caseRepositoryProvider)
+      .watchCases(bounds: ref.watch(mapBoundsProvider));
+});
 
 /// Write side of the cases. The stream above carries the result back.
 class CaseActions {
@@ -23,7 +56,8 @@ class CaseActions {
 
   CaseRepository get _repo => _ref.read(caseRepositoryProvider);
 
-  Future<void> addCase(Case newCase) => _repo.addCase(newCase);
+  Future<void> addCase(Case newCase, {List<String> probeIds = const []}) =>
+      _repo.addCase(newCase, probeIds: probeIds);
 
   /// Asks the Carte tab to open [caseId]: centered, with its preview card.
   /// The tab and the search are reset so the case cannot be filtered out.

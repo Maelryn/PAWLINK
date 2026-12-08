@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/adopt/presentation/adopt_detail_screen.dart';
 import '../../features/adopt/presentation/adopt_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
 import '../../features/report/presentation/report_screen.dart';
 import '../../features/services/presentation/service_detail_screen.dart';
 import '../../features/services/presentation/services_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 
 /// Route paths, so screens never spell them out.
@@ -22,6 +26,10 @@ abstract final class AppRoutes {
   static String serviceDetail(String id) => '$services/$id';
   static const map = '/carte';
   static const report = '/signaler';
+  static const settings = '/parametres';
+  static const login = '/connexion';
+  static const register = '/inscription';
+  static const notifications = '/notifications';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -91,6 +99,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.report,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const ReportScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const NotificationsScreen(),
       ),
     ],
   );

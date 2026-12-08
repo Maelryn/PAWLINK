@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../features/notifications/providers.dart';
 import 'gradient_text.dart';
 
 /// Brand icon asset for the current theme.
@@ -11,11 +13,17 @@ String brandIconAsset(BuildContext context) =>
         ? 'assets/brand/pawlink-icon-dark.svg'
         : 'assets/brand/pawlink-icon-light.svg';
 
-/// Logo and wordmark on the start side, settings button on the end side.
-class BrandHeader extends StatelessWidget {
-  const BrandHeader({super.key, required this.onSettings});
+/// Logo and wordmark on the start side; notifications bell and settings
+/// buttons on the end side.
+class BrandHeader extends ConsumerWidget {
+  const BrandHeader({
+    super.key,
+    required this.onSettings,
+    required this.onNotifications,
+  });
 
   final VoidCallback onSettings;
+  final VoidCallback onNotifications;
 
   static const double _minHeight = 76;
   static const double _minTopPadding = 10;
@@ -25,10 +33,11 @@ class BrandHeader extends StatelessWidget {
   static const double _buttonIconSize = 19;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final brightness = Theme.of(context).brightness;
     final topInset = MediaQuery.paddingOf(context).top;
+    final unread = ref.watch(unreadNotificationsProvider);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minHeight),
@@ -74,6 +83,12 @@ class BrandHeader extends StatelessWidget {
                 ],
               ),
             ),
+            _HeaderBell(
+              unread: unread,
+              onTap: onNotifications,
+              brightness: brightness,
+            ),
+            const SizedBox(width: 8),
             Semantics(
               button: true,
               label: 'Paramètres',
@@ -109,6 +124,97 @@ class BrandHeader extends StatelessWidget {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Round glass bell with the unread count as a badge.
+class _HeaderBell extends StatelessWidget {
+  const _HeaderBell({
+    required this.unread,
+    required this.onTap,
+    required this.brightness,
+  });
+
+  final int? unread;
+  final VoidCallback onTap;
+  final Brightness brightness;
+
+  static const double _buttonSize = 42;
+  static const double _buttonIconSize = 19;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final count = unread ?? 0;
+
+    return Semantics(
+      button: true,
+      label: count > 0 ? 'Notifications, $count non lues' : 'Notifications',
+      child: ExcludeSemantics(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: AppShadows.soft(brightness),
+              ),
+              child: Material(
+                color: colors.glassMedium,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: SizedBox(
+                    width: _buttonSize,
+                    height: _buttonSize,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        'assets/icons/bell.svg',
+                        width: _buttonIconSize,
+                        height: _buttonIconSize,
+                        colorFilter: ColorFilter.mode(
+                          colors.textPrimary,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (count > 0)
+              PositionedDirectional(
+                top: -2,
+                end: -2,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 17,
+                    minHeight: 17,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: colors.urgent,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: colors.surface, width: 1.5),
+                  ),
+                  child: Center(
+                    child: Text(
+                      count > 9 ? '9+' : '$count',
+                      style: TextStyle(
+                        color: colors.onPrimary,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

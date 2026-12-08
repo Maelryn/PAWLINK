@@ -24,6 +24,14 @@ abstract interface class AdoptionRepository {
   });
 
   /// The adopter withdraws their request, also after it was accepted.
-  /// API: POST /adoption-requests/:id/cancel
+  /// API: DELETE /requests/:id
   Future<void> cancelRequest(String requestId);
+
+  /// The listings this account saved (the heart).
+  /// API: GET /me/favorites
+  Future<Set<String>> favorites();
+
+  /// Save or unsave a listing.
+  /// API: PUT /me/favorites/:adoptionId · DELETE /me/favorites/:adoptionId
+  Future<void> setFavorite(String adoptionId, {required bool saved});
 }

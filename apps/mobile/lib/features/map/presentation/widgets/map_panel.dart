@@ -11,9 +11,9 @@ import '../../../cases/providers.dart';
 import '../case_format.dart';
 import 'case_photo.dart';
 
-/// The glass panel under the header: search, emergency mode, status tabs and
-/// the latest reports. While a case is selected it folds down to the search
-/// and the tabs, so the map stays visible.
+/// The glass panel under the search: emergency mode, status tabs and
+/// the latest reports. While a case is selected it folds down to the tabs,
+/// so the map stays visible; the search itself sits above the panel.
 class MapPanel extends ConsumerStatefulWidget {
   const MapPanel({super.key, required this.onCaseTap});
 
@@ -36,23 +36,10 @@ class _MapPanelState extends ConsumerState<MapPanel> {
   /// Null until the user toggles it: then it follows the screen height.
   bool? _listOpen;
 
-  final _search = TextEditingController();
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final brightness = Theme.of(context).brightness;
-    // The query can also be cleared from elsewhere (a new report opens the
-    // map on its case): the field follows.
-    ref.listen(mapQueryProvider, (previous, next) {
-      if (_search.text != next) _search.text = next;
-    });
     final collapsed = ref.watch(selectedCaseProvider) != null;
     final listOpen =
         _listOpen ?? MediaQuery.sizeOf(context).height >= _compactHeight;
@@ -79,10 +66,6 @@ class _MapPanelState extends ConsumerState<MapPanel> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _SearchField(
-                    controller: _search,
-                    onChanged: ref.read(mapQueryProvider.notifier).set,
-                  ),
                   _Collapsible(
                     open: !collapsed,
                     child: const Padding(
@@ -128,18 +111,37 @@ class _Collapsible extends StatelessWidget {
   }
 }
 
+/// The map's search bar, sitting where the brand header used to be: it stays
+/// visible even while a case is selected and the panel folds away.
+///
 /// Make `.map-search`: 48px, radius 18, tinted fill.
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.onChanged});
+class MapSearchField extends ConsumerStatefulWidget {
+  const MapSearchField({super.key});
 
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
+  @override
+  ConsumerState<MapSearchField> createState() => _MapSearchFieldState();
+}
 
+class _MapSearchFieldState extends ConsumerState<MapSearchField> {
   static const double _height = 48;
   static const double _iconSize = 19;
 
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    // The query can also be cleared from elsewhere (a new report opens the
+    // map on its case): the field follows.
+    ref.listen(mapQueryProvider, (previous, next) {
+      if (_controller.text != next) _controller.text = next;
+    });
+
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
@@ -149,6 +151,7 @@ class _SearchField extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceVariant,
         borderRadius: AppRadius.lgAll,
+        boxShadow: AppShadows.soft(Theme.of(context).brightness),
       ),
       child: Row(
         children: [
@@ -161,8 +164,8 @@ class _SearchField extends StatelessWidget {
           const SizedBox(width: 9),
           Expanded(
             child: TextField(
-              controller: controller,
-              onChanged: onChanged,
+              controller: _controller,
+              onChanged: ref.read(mapQueryProvider.notifier).set,
               textInputAction: TextInputAction.search,
               style: textTheme.bodyMedium!.copyWith(color: colors.textPrimary),
               cursorColor: colors.link,

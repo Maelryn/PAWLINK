@@ -5,11 +5,12 @@ import type { AdoptionProfile, Case, EmergencyZone, Review, Service, User, UserL
 
 const NOW = Date.now();
 const ago = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
+const ahead = (minutes: number) => new Date(NOW + minutes * 60_000).toISOString();
 
 export const USERS: User[] = [
   { id: "u1", name: "Yasmine Belkacem", avatar: "", role: "reporter", email: "yasmine@pawlink.dz", phoneVerified: true, phone: "+213 550 00 00 01", city: "Alger" },
   { id: "u2", name: "Amine Haddad", avatar: "", role: "volunteer", email: "amine@pawlink.dz", phoneVerified: true, phone: "+213 550 00 00 02", city: "Tizi Ouzou", helpTypes: ["transport", "search"], rating: 4.9, location: { lat: 36.66, lng: 4.12 } },
-  { id: "u3", name: "Dr. Meriem Taleb", avatar: "", role: "vet", email: "dr.taleb@pawlink.dz", phoneVerified: true, licenseVerified: true, helpTypes: ["medical"], rating: 5, location: { lat: 36.6352, lng: 4.1951 }, serviceId: "s2", city: "Larbaâ Nath Irathen", phone: "+213 26 00 00 02", pro: { plan: "pro", since: "2026-09-01T00:00:00.000Z", until: "2026-12-01T00:00:00.000Z" } },
+  { id: "u3", name: "Dr. Meriem Taleb", avatar: "", role: "vet", email: "dr.taleb@pawlink.dz", phoneVerified: true, licenseVerified: true, helpTypes: ["medical"], rating: 5, location: { lat: 36.6352, lng: 4.1951 }, serviceId: "s2", city: "Larbaâ Nath Irathen", phone: "+213 26 00 00 02", pro: { plan: "pro", since: ago(60 * 24 * 60), until: ahead(60 * 24 * 90) } },
   { id: "u4", name: "Sofiane Meziane", avatar: "", role: "volunteer", email: "sofiane@pawlink.dz", phoneVerified: true, phone: "+213 550 00 00 04", city: "Béjaïa", helpTypes: ["foster", "food"], rating: 4.8, location: { lat: 36.6431, lng: 4.1712 } },
   { id: "u5", name: "Lydia Ait Ali", avatar: "", role: "volunteer", email: "lydia@pawlink.dz", phoneVerified: true, phone: "+213 550 00 00 05", city: "Tizi Ouzou", helpTypes: ["transport", "food"], rating: 4.7, location: { lat: 36.6588, lng: 4.2552 } },
   { id: "u6", name: "Dr. Rachid Amrani", avatar: "", role: "vet", email: "dr.amrani@pawlink.dz", phoneVerified: true, phone: "+213 550 00 00 06", city: "Tizi Ouzou", licenseVerified: true, helpTypes: ["medical"], rating: 4.9, location: { lat: 36.7445, lng: 3.0362 } },

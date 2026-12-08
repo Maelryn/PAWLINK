@@ -2,11 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/api/api_client.dart';
+import 'core/api/api_config.dart';
+import 'core/api/api_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 
-void main() {
-  runApp(const ProviderScope(child: PawLinkApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Demo mode unless the build was given an API URL: the fake repositories
+  // stay the default so the app never needs a server to start.
+  final ApiClient? api = ApiConfig.enabled ? await ApiClient.create() : null;
+
+  // The appearance picked in Paramètres, read before the first frame so the
+  // app opens in the right theme instead of flashing the system one.
+  final savedTheme = await restoreThemeMode();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        if (api != null) apiClientProvider.overrideWithValue(api),
+        themeModeProvider.overrideWith(() => ThemeModeNotifier(savedTheme)),
+      ],
+      child: const PawLinkApp(),
+    ),
+  );
 }
 
 class PawLinkApp extends ConsumerWidget {
@@ -19,7 +41,7 @@ class PawLinkApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themeModeProvider),
       // The screens are French for now; this gives the system pickers the
       // same language. Arabic joins when the strings are localized.
       locale: const Locale('fr'),

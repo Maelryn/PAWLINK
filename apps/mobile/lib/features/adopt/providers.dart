@@ -1,12 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_config.dart';
+import '../../../core/api/api_exception.dart';
+import '../../../core/api/api_providers.dart';
 import 'data/adoption_models.dart';
 import 'data/adoption_repository.dart';
+import 'data/api_adoption_repository.dart';
 import 'data/fake_adoption_repository.dart';
 
-final adoptionRepositoryProvider = Provider<AdoptionRepository>(
-  (ref) => FakeAdoptionRepository.demo(),
-);
+final adoptionRepositoryProvider = Provider<AdoptionRepository>((ref) {
+  if (ApiConfig.on(ApiFeature.adoptions)) {
+    return ApiAdoptionRepository(ref.watch(apiClientProvider));
+  }
+  return FakeAdoptionRepository.demo();
+});
 
 final adoptionListingsProvider = FutureProvider<List<AdoptionProfile>>(
   (ref) => ref.watch(adoptionRepositoryProvider).listings(),
@@ -62,17 +69,37 @@ final adoptionRequestActionsProvider = Provider<AdoptionRequestActions>(
   AdoptionRequestActions.new,
 );
 
-/// Saved listings (the heart), local only for now.
-/// API later: PUT/DELETE /me/favorites/:adoptionId
+/// Saved listings (the heart): the API's favorites when it is on, otherwise a
+/// local set for the demo.
 class FavoritesNotifier extends Notifier<Set<String>> {
   @override
-  Set<String> build() => const {};
+  Set<String> build() {
+    if (ApiConfig.on(ApiFeature.adoptions)) Future.microtask(_load);
+    return const {};
+  }
 
-  void toggle(String adoptionId) {
-    state =
-        state.contains(adoptionId)
-            ? ({...state}..remove(adoptionId))
-            : {...state, adoptionId};
+  Future<void> _load() async {
+    try {
+      final ids = await ref.read(adoptionRepositoryProvider).favorites();
+      if (ref.mounted) state = ids;
+    } on ApiException {
+      // Signed out or offline: keep the empty local set.
+    }
+  }
+
+  Future<void> toggle(String adoptionId) async {
+    final saving = !state.contains(adoptionId);
+    state = saving ? {...state, adoptionId} : ({...state}..remove(adoptionId));
+    if (!ApiConfig.on(ApiFeature.adoptions)) return;
+    try {
+      await ref
+          .read(adoptionRepositoryProvider)
+          .setFavorite(adoptionId, saved: saving);
+    } on ApiException {
+      // Undo the optimistic change: the heart must not lie.
+      state =
+          saving ? ({...state}..remove(adoptionId)) : {...state, adoptionId};
+    }
   }
 }
 

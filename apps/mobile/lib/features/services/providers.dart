@@ -1,17 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_config.dart';
+import '../../../core/api/api_providers.dart';
+import 'data/api_service_repository.dart';
 import 'data/fake_service_repository.dart';
 import 'data/rating_summary.dart';
 import 'data/service_models.dart';
 import 'data/service_repository.dart';
 
-/// Id of the signed-in user; auth is not wired yet.
-final currentUserIdProvider = Provider<String>((ref) => 'me');
+import '../auth/providers.dart';
 
-final serviceRepositoryProvider = Provider<ServiceRepository>(
-  (ref) =>
-      FakeServiceRepository.demo(viewerId: ref.watch(currentUserIdProvider)),
-);
+/// Id of the signed-in user; `'me'` keeps the demo repositories working.
+final currentUserIdProvider = Provider<String>((ref) {
+  final user = ref.watch(authControllerProvider).user;
+  return user?.id ?? 'me';
+});
+
+final serviceRepositoryProvider = Provider<ServiceRepository>((ref) {
+  if (ApiConfig.on(ApiFeature.services)) {
+    return ApiServiceRepository(ref.watch(apiClientProvider));
+  }
+  return FakeServiceRepository.demo(viewerId: ref.watch(currentUserIdProvider));
+});
 
 final servicesProvider = FutureProvider<List<Service>>(
   (ref) => ref.watch(serviceRepositoryProvider).services(),
