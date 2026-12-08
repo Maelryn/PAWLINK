@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/api/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/glass_card.dart';
@@ -222,7 +223,7 @@ class _ReviewFormState extends State<_ReviewForm> {
   );
   late int _rating = widget.existing?.rating ?? 0;
   bool _sending = false;
-  bool _failed = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -233,16 +234,21 @@ class _ReviewFormState extends State<_ReviewForm> {
   Future<void> _send() async {
     setState(() {
       _sending = true;
-      _failed = false;
+      _error = null;
     });
     try {
       await widget.onSubmit(_rating, _text.text.trim());
       if (mounted) setState(() => _sending = false);
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
         setState(() {
           _sending = false;
-          _failed = true;
+          // The API's own words when it has some ("Vous avez déjà laissé un
+          // avis…"), a calm generic line otherwise.
+          _error =
+              error is ApiException
+                  ? error.message
+                  : "Impossible de publier l'avis. Réessayez.";
         });
       }
     }
@@ -301,10 +307,10 @@ class _ReviewFormState extends State<_ReviewForm> {
                 ),
               ),
             ),
-            if (_failed) ...[
+            if (_error != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                "Impossible de publier l'avis. Réessayez.",
+                _error!,
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium!.copyWith(color: colors.urgent),
               ),
