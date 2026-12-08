@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only (flutter run, or a debug APK).
+
+     The local API is plain HTTP on the host machine: from the Android emulator
+     that is 10.0.2.2, from a phone it is the computer's LAN address. Android 9+
+     refuses cleartext unless the app opts in, so this file does it for debug
+     builds only; release builds keep the platform default (HTTPS required). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

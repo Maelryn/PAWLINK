@@ -8,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/map/geo_bounds.dart';
 import '../../../core/map/map_constants.dart';
 import '../../../core/map/user_location.dart';
 import '../../../core/router/app_router.dart';
@@ -71,6 +72,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _deselect() => ref.read(selectedCaseIdProvider.notifier).select(null);
+
+  /// Hands the visible box to the API-backed repository (debounced there, so
+  /// a drag does not fire a request per frame).
+  void _publishBounds(MapCamera camera) {
+    final box = camera.visibleBounds;
+    ref
+        .read(mapBoundsProvider.notifier)
+        .update(
+          GeoBounds(
+            minLat: box.south,
+            minLng: box.west,
+            maxLat: box.north,
+            maxLng: box.east,
+          ),
+        );
+  }
 
   /// A case was asked for (a report just made): go to it and open its card.
   /// Waits for the map and for the case to be in the list. The camera stays
@@ -137,7 +154,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               if (position != null && !_centeredOnUser) {
                 _centerOnUser(position);
               }
+              // First read of the API: the box actually on screen.
+              _publishBounds(_controller.camera);
             },
+            onPositionChanged: (camera, hasGesture) =>
+                _publishBounds(camera),
             onTap: (tapPosition, point) => _deselect(),
           ),
           children: [

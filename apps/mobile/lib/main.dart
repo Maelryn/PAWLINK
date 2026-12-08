@@ -2,11 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/api/api_client.dart';
+import 'core/api/api_config.dart';
+import 'core/api/api_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-void main() {
-  runApp(const ProviderScope(child: PawLinkApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Demo mode unless the build was given an API URL: the fake repositories
+  // stay the default so the app never needs a server to start.
+  final ApiClient? api = ApiConfig.enabled ? await ApiClient.create() : null;
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        if (api != null) apiClientProvider.overrideWithValue(api),
+      ],
+      child: const PawLinkApp(),
+    ),
+  );
 }
 
 class PawLinkApp extends ConsumerWidget {
