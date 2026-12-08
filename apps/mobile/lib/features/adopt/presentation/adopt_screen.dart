@@ -40,7 +40,7 @@ class AdoptScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Settings has no destination yet.
-                  BrandHeader(onSettings: () => context.push(AppRoutes.account)),
+                  BrandHeader(onSettings: () => context.push(AppRoutes.settings)),
                   const _TitleRow(),
                 ],
               ),

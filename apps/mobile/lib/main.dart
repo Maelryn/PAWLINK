@@ -7,6 +7,7 @@ import 'core/api/api_config.dart';
 import 'core/api/api_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,9 +18,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [
-        if (api != null) apiClientProvider.overrideWithValue(api),
-      ],
+      overrides: [if (api != null) apiClientProvider.overrideWithValue(api)],
       child: const PawLinkApp(),
     ),
   );
@@ -35,7 +34,7 @@ class PawLinkApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themeModeProvider),
       // The screens are French for now; this gives the system pickers the
       // same language. Arabic joins when the strings are localized.
       locale: const Locale('fr'),
