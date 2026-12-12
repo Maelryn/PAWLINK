@@ -36,6 +36,7 @@ const reportSpecies = [
   Species.camel,
   Species.donkey,
   Species.chicken,
+  Species.other,
 ];
 
 const _livestock = {
@@ -52,6 +53,17 @@ CaseCategory categoryOf(Species species) =>
     _livestock.contains(species)
         ? CaseCategory.livestock
         : CaseCategory.companion;
+
+/// Display name of the draft's animal: the free text when "other" was
+/// picked (falling back to the generic label), else the species label.
+String draftSpeciesName(AppStrings s, ReportDraft draft) {
+  final species = draft.species;
+  if (species == null || species == Species.other) {
+    final name = draft.otherName.trim();
+    return name.isNotEmpty ? name : s['species.other'];
+  }
+  return s['species.${species.name}'];
+}
 
 /// Bundled illustration of a species; every pickable species has one.
 /// (`other` has none, so the picker shows the paw icon.)
@@ -122,6 +134,7 @@ class ReportDraft {
     this.position,
     this.address = '',
     this.species,
+    this.otherName = '',
     this.count = 1,
     this.tags = const [],
     this.description = '',
@@ -132,6 +145,9 @@ class ReportDraft {
   final ReportPosition? position;
   final String address;
   final Species? species;
+
+  /// Free-text animal name, only for [Species.other] ("Renard", "Sanglier"…).
+  final String otherName;
   final int count;
 
   /// Tag ids, in the order they were picked.
@@ -147,6 +163,7 @@ class ReportDraft {
     ReportPosition? position,
     String? address,
     Species? species,
+    String? otherName,
     int? count,
     List<String>? tags,
     String? description,
@@ -155,6 +172,7 @@ class ReportDraft {
     position: position ?? this.position,
     address: address ?? this.address,
     species: species ?? this.species,
+    otherName: otherName ?? this.otherName,
     count: count ?? this.count,
     tags: tags ?? this.tags,
     description: description ?? this.description,

@@ -450,6 +450,8 @@ const Map<String, String> kStringsFr = {
   'animal.count': "Combien d'animaux ?",
   'animal.oneLess': 'Un de moins',
   'animal.oneMore': 'Un de plus',
+  'animal.otherNameLabel': "Nom de l'animal",
+  'animal.otherNameHint': 'Ex. : sanglier, renard, hérisson…',
   'situation.title': 'Que se passe-t-il ?',
   'situation.subtitle': 'Touchez ce que vous voyez, puis ajoutez quelques mots.',
   'situation.hint':
@@ -966,6 +968,8 @@ const Map<String, String> kStringsEn = {
   'animal.count': 'How many animals?',
   'animal.oneLess': 'One less',
   'animal.oneMore': 'One more',
+  'animal.otherNameLabel': 'Animal name',
+  'animal.otherNameHint': 'E.g.: wild boar, fox, hedgehog…',
   'situation.title': "What's happening?",
   'situation.subtitle': 'Tap what you see, then add a few words.',
   'situation.hint':

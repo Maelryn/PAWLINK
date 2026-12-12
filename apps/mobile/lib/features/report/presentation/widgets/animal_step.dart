@@ -20,6 +20,8 @@ class AnimalStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(reportControllerProvider).draft;
     final controller = ref.read(reportControllerProvider.notifier);
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,6 +46,40 @@ class AnimalStep extends ConsumerWidget {
               ),
           ],
         ),
+        if (draft.species == Species.other) ...[
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            context.s['animal.otherNameLabel'],
+            style: textTheme.labelLarge,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextFormField(
+            key: const ValueKey('report-other-name'),
+            initialValue: draft.otherName,
+            onChanged: controller.setOtherName,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            style: textTheme.bodyLarge,
+            decoration: InputDecoration(
+              hintText: context.s['animal.otherNameHint'],
+              hintStyle: textTheme.bodyLarge!.copyWith(color: colors.textMuted),
+              filled: true,
+              fillColor: colors.surface,
+              contentPadding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.lg,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.lgAll,
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: AppRadius.lgAll,
+                borderSide: BorderSide(color: colors.link, width: 2),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         _CountRow(count: draft.count, onChanged: controller.setCount),
       ],

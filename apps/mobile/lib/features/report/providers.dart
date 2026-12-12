@@ -9,7 +9,6 @@ import '../adopt/data/adoption_models.dart' show Species, UserLite;
 import '../auth/providers.dart';
 import '../cases/data/case_models.dart';
 import '../cases/providers.dart';
-import '../map/presentation/case_format.dart' show speciesLabel;
 import '../services/providers.dart' show currentUserIdProvider;
 import 'data/photo_uploader.dart';
 import 'data/report_case_builder.dart';
@@ -72,7 +71,9 @@ class ReportState {
   bool get canContinue => switch (step) {
     0 => true, // the photo is optional
     1 => draft.position != null,
-    2 => draft.species != null,
+    2 =>
+        draft.species != null &&
+        (draft.species != Species.other || draft.otherName.trim().isNotEmpty),
     _ => draft.hasEnoughSituation,
   };
 
@@ -211,6 +212,9 @@ class ReportController extends Notifier<ReportState> {
     state = state.copyWith(draft: _draft.copyWith(count: count));
   }
 
+  void setOtherName(String value) =>
+      state = state.copyWith(draft: _draft.copyWith(otherName: value));
+
   void toggleTag(String id) {
     final tags = [..._draft.tags];
     tags.contains(id) ? tags.remove(id) : tags.add(id);
@@ -225,7 +229,7 @@ class ReportController extends Notifier<ReportState> {
   TriageInput _triageInput([Map<FollowUpId, bool> answers = const {}]) =>
       TriageInput(
         species: _draft.species!,
-        speciesName: speciesLabel(ref.read(appStringsProvider), _draft.species!),
+        speciesName: draftSpeciesName(ref.read(appStringsProvider), _draft),
         count: _draft.count,
         description: _draft.description,
         conditionTags: _draft.tags,
@@ -323,7 +327,7 @@ class ReportController extends Notifier<ReportState> {
     final auth = ref.read(authControllerProvider).user;
     final newCase = buildReportCase(
       draft: _draft,
-      speciesName: speciesLabel(ref.read(appStringsProvider), _draft.species!),
+      speciesName: draftSpeciesName(ref.read(appStringsProvider), _draft),
       strings: ref.read(appStringsProvider),
       reporter: UserLite(
         id: auth?.id ?? ref.read(currentUserIdProvider),
