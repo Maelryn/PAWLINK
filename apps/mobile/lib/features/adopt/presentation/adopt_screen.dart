@@ -45,6 +45,7 @@ class AdoptScreen extends ConsumerWidget {
                     onSettings: () => context.push(AppRoutes.settings),
                     onNotifications:
                         () => context.push(AppRoutes.notifications),
+                    onLogoTap: () => context.go(AppRoutes.home),
                   ),
                   const _TitleRow(),
                 ],
@@ -206,7 +207,9 @@ class _EmptyState extends StatelessWidget {
           const Illustration('assets/illustrations/heart.png', size: 70),
           const SizedBox(height: AppSpacing.md),
           Text(
-            favorites ? context.s['adopt.emptyFavTitle'] : context.s['adopt.emptyTitle'],
+            favorites
+                ? context.s['adopt.emptyFavTitle']
+                : context.s['adopt.emptyTitle'],
             textAlign: TextAlign.center,
             style: textTheme.headlineMedium,
           ),
@@ -243,7 +246,10 @@ class _LoadError extends StatelessWidget {
               context,
             ).textTheme.bodyMedium!.copyWith(color: colors.textSecondary),
           ),
-          TextButton(onPressed: onRetry, child: Text(context.s['common.retry'])),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(context.s['common.retry']),
+          ),
         ],
       ),
     );

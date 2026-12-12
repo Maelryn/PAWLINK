@@ -77,6 +77,7 @@ class HomeScreen extends ConsumerWidget {
             BrandHeader(
               onSettings: () => context.push(AppRoutes.settings),
               onNotifications: () => context.push(AppRoutes.notifications),
+              onLogoTap: () => context.go(AppRoutes.home),
             ),
             HomeHero(onReport: report),
             const SizedBox(height: AppSpacing.sm),

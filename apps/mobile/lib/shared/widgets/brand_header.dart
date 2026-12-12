@@ -21,17 +21,19 @@ class BrandHeader extends ConsumerWidget {
     super.key,
     required this.onSettings,
     required this.onNotifications,
+    required this.onLogoTap,
   });
 
   final VoidCallback onSettings;
   final VoidCallback onNotifications;
 
+  /// Tapping the brand goes home (like the web logo link).
+  final VoidCallback onLogoTap;
+
   static const double _minHeight = 76;
   static const double _minTopPadding = 10;
   static const double _logoSize = 34;
   static const double _logoGap = 8;
-  static const double _buttonSize = 42;
-  static const double _buttonIconSize = 19;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,39 +51,61 @@ class BrandHeader extends ConsumerWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // The brand name is Latin: it keeps its order in RTL.
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(_logoSize * 0.225),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colors.primary.withValues(alpha: 0.25),
-                          blurRadius: 9,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
+            // The brand name is Latin: it keeps its order in RTL. The
+            // padded, opaque gesture area makes the whole lockup (logo +
+            // wordmark + breathing room) tappable, not just the glyphs.
+            Semantics(
+              button: true,
+              label: context.s['nav.home'],
+              child: ExcludeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onLogoTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 10,
                     ),
-                    child: SvgPicture.asset(
-                      brandIconAsset(context),
-                      width: _logoSize,
-                      height: _logoSize,
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(
+                                _logoSize * 0.225,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: colors.primary.withValues(alpha: 0.25),
+                                  blurRadius: 9,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            child: SvgPicture.asset(
+                              brandIconAsset(context),
+                              width: _logoSize,
+                              height: _logoSize,
+                            ),
+                          ),
+                          const SizedBox(width: _logoGap),
+                          GradientText(
+                            'pawlink',
+                            gradient: colors.brandGradient,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.headlineSmall!.copyWith(
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.8,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: _logoGap),
-                  GradientText(
-                    'pawlink',
-                    gradient: colors.brandGradient,
-                    style: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.8,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
             _HeaderBell(
@@ -94,34 +118,9 @@ class BrandHeader extends ConsumerWidget {
               button: true,
               label: context.s['settings.title'],
               child: ExcludeSemantics(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: AppShadows.soft(brightness),
-                  ),
-                  child: Material(
-                    color: colors.glassMedium,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onSettings,
-                      child: SizedBox(
-                        width: _buttonSize,
-                        height: _buttonSize,
-                        child: Center(
-                          child: SvgPicture.asset(
-                            'assets/icons/settings.svg',
-                            width: _buttonIconSize,
-                            height: _buttonIconSize,
-                            colorFilter: ColorFilter.mode(
-                              colors.textPrimary,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                child: _HeaderIconButton(
+                  icon: 'assets/icons/settings.svg',
+                  onTap: onSettings,
                 ),
               ),
             ),
@@ -144,9 +143,6 @@ class _HeaderBell extends StatelessWidget {
   final VoidCallback onTap;
   final Brightness brightness;
 
-  static const double _buttonSize = 42;
-  static const double _buttonIconSize = 19;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -154,71 +150,102 @@ class _HeaderBell extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: count > 0
-          ? context.s.fmt('brand.notificationsUnread', {'count': count})
-          : context.s['settings.notifications'],
+      label:
+          count > 0
+              ? context.s.fmt('brand.notificationsUnread', {'count': count})
+              : context.s['settings.notifications'],
       child: ExcludeSemantics(
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: AppShadows.soft(brightness),
-              ),
-              child: Material(
-                color: colors.glassMedium,
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onTap,
-                  child: SizedBox(
-                    width: _buttonSize,
-                    height: _buttonSize,
+            _HeaderIconButton(icon: 'assets/icons/bell.svg', onTap: onTap),
+            if (count > 0)
+              // IgnorePointer: the badge paints over the button's corner;
+              // taps on it must still reach the button underneath.
+              PositionedDirectional(
+                top: 5,
+                end: 5,
+                child: IgnorePointer(
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 17,
+                      minHeight: 17,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: colors.urgent,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: colors.surface, width: 1.5),
+                    ),
                     child: Center(
-                      child: SvgPicture.asset(
-                        'assets/icons/bell.svg',
-                        width: _buttonIconSize,
-                        height: _buttonIconSize,
-                        colorFilter: ColorFilter.mode(
-                          colors.textPrimary,
-                          BlendMode.srcIn,
+                      child: Text(
+                        count > 9 ? '9+' : '$count',
+                        style: TextStyle(
+                          color: colors.onPrimary,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (count > 0)
-              PositionedDirectional(
-                top: -2,
-                end: -2,
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minWidth: 17,
-                    minHeight: 17,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
-                    color: colors.urgent,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: colors.surface, width: 1.5),
-                  ),
-                  child: Center(
-                    child: Text(
-                      count > 9 ? '9+' : '$count',
-                      style: TextStyle(
-                        color: colors.onPrimary,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        height: 1,
-                      ),
-                    ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Round glass header button: the drawn circle is 42px, but the hit area
+/// is a 52px box around it, so taps landing just outside the glyphs (or
+/// the circle) still activate it.
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({required this.icon, required this.onTap});
+
+  final String icon;
+  final VoidCallback onTap;
+
+  static const double _hitSize = 52;
+  static const double _circleSize = 42;
+  static const double _iconSize = 19;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final brightness = Theme.of(context).brightness;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: _hitSize,
+          height: _hitSize,
+          child: Center(
+            child: Container(
+              width: _circleSize,
+              height: _circleSize,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colors.glassMedium,
+                boxShadow: AppShadows.soft(brightness),
+              ),
+              child: Center(
+                child: SvgPicture.asset(
+                  icon,
+                  width: _iconSize,
+                  height: _iconSize,
+                  colorFilter: ColorFilter.mode(
+                    colors.textPrimary,
+                    BlendMode.srcIn,
                   ),
                 ),
               ),
-          ],
+            ),
+          ),
         ),
       ),
     );

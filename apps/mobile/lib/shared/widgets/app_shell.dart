@@ -174,15 +174,22 @@ class _NavButton extends StatelessWidget {
       selected: selected,
       label: label,
       child: ExcludeSemantics(
-        child: Center(
-          child: SizedBox(
-            height: _height,
-            child: Material(
-              color: selected ? colors.primaryContainer : Colors.transparent,
-              borderRadius: AppRadius.xlAll,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onTap,
+        // The InkWell fills the whole tab cell: the pill is only painted
+        // behind the glyphs, but taps anywhere in the cell navigate.
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadius.xlAll,
+            child: Center(
+              child: Container(
+                height: _height,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color:
+                      selected ? colors.primaryContainer : Colors.transparent,
+                  borderRadius: AppRadius.xlAll,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -229,12 +236,15 @@ class _CreateButton extends StatelessWidget {
       button: true,
       label: context.s['nav.report'],
       child: ExcludeSemantics(
-        child: Center(
-          child: Transform.translate(
-            offset: const Offset(0, -_lift),
-            child: GestureDetector(
-              key: const ValueKey('nav-create'),
-              onTap: onTap,
+        // Opaque hit testing over the whole centre cell, not just the
+        // 50px button drawn in it.
+        child: GestureDetector(
+          key: const ValueKey('nav-create'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Center(
+            child: Transform.translate(
+              offset: const Offset(0, -_lift),
               child: Container(
                 width: _size,
                 height: _size,

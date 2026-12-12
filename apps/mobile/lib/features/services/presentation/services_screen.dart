@@ -43,6 +43,7 @@ class ServicesScreen extends ConsumerWidget {
                     onSettings: () => context.push(AppRoutes.settings),
                     onNotifications:
                         () => context.push(AppRoutes.notifications),
+                    onLogoTap: () => context.go(AppRoutes.home),
                   ),
                   const _TitleRow(),
                   ServiceSearchField(
@@ -237,7 +238,10 @@ class _LoadError extends StatelessWidget {
               context,
             ).textTheme.bodyMedium!.copyWith(color: colors.textSecondary),
           ),
-          TextButton(onPressed: onRetry, child: Text(context.s['common.retry'])),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(context.s['common.retry']),
+          ),
         ],
       ),
     );
