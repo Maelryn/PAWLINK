@@ -10,6 +10,7 @@ import '../../../../shared/widgets/app_icon.dart';
 import '../../../../shared/widgets/tinted_button.dart';
 import '../../providers.dart';
 import 'step_header.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Step 1: a photo from the camera or the gallery. Optional, as on the web.
 class PhotoStep extends ConsumerWidget {
@@ -28,11 +29,10 @@ class PhotoStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StepHeader(
+        StepHeader(
           icon: 'assets/icons/camera.svg',
-          title: 'Ajoutez une photo',
-          body:
-              "Une photo nette aide les secouristes à comprendre la situation.",
+          title: context.s['photo.title'],
+          body: context.s['photo.subtitle'],
         ),
         if (photo != null)
           _PhotoPreview(path: photo, onRemove: controller.removePhoto)
@@ -69,7 +69,7 @@ class PhotoStep extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'Touchez pour ajouter une photo',
+                      context.s['photo.tapToAdd'],
                       style: textTheme.titleSmall!.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -86,7 +86,7 @@ class PhotoStep extends ConsumerWidget {
               Expanded(
                 child: TintedButton(
                   key: const ValueKey('report-photo-camera'),
-                  label: 'Prendre une photo',
+                  label: context.s['photo.take'],
                   icon: 'assets/icons/camera.svg',
                   onPressed: () => controller.pickPhoto(ImageSource.camera),
                 ),
@@ -95,7 +95,7 @@ class PhotoStep extends ConsumerWidget {
               Expanded(
                 child: TintedButton(
                   key: const ValueKey('report-photo-gallery'),
-                  label: 'Galerie',
+                  label: context.s['photo.gallery'],
                   icon: 'assets/icons/image-plus.svg',
                   onPressed: () => controller.pickPhoto(ImageSource.gallery),
                 ),
@@ -139,7 +139,7 @@ class _PhotoPreview extends StatelessWidget {
               end: AppSpacing.md,
               child: Semantics(
                 button: true,
-                label: 'Retirer la photo',
+                label: context.s['photo.remove'],
                 child: ExcludeSemantics(
                   child: Material(
                     color: colors.glassStrong,
@@ -187,7 +187,7 @@ class _PhotoPreview extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Photo ajoutée',
+                        context.s['photo.added'],
                         style: textTheme.titleSmall!.copyWith(
                           color: colors.textPrimary,
                         ),

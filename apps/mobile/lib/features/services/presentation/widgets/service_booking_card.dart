@@ -7,6 +7,7 @@ import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../data/service_models.dart';
 import '../service_format.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// "Prendre rendez-vous" block of the detail (web `BookingCard`). Appointment
 /// requests exist for Pro places only; the owner of a place cannot book it.
@@ -53,7 +54,7 @@ class ServiceBookingCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Prendre rendez-vous',
+                  context.s['booking.bookTitle'],
                   style: textTheme.headlineSmall,
                 ),
               ),
@@ -73,14 +74,13 @@ class ServiceBookingCard extends StatelessWidget {
 
     if (isOwn) {
       return Text(
-        "C'est votre fiche. Les clients réservent et vous notent ici.",
+        context.s['booking.ownPlace'],
         style: muted,
       );
     }
     if (!service.pro) {
       return Text(
-        "Cet établissement ne prend pas encore de rendez-vous en ligne. "
-        'Appelez-le directement.',
+        context.s['booking.notPro'],
         key: const ValueKey('booking-only-pro'),
         style: muted,
       );
@@ -96,8 +96,7 @@ class ServiceBookingCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
             child: Text(
-              "Choisissez un créneau, l'établissement confirme. "
-              "Aucun paiement n'est demandé.",
+              context.s['booking.pickSlot'],
               style: muted,
             ),
           ),
@@ -107,8 +106,8 @@ class ServiceBookingCard extends StatelessWidget {
             key: const ValueKey('booking-cta'),
             label:
                 mine == null
-                    ? 'Demander un rendez-vous'
-                    : 'Demander un autre créneau',
+                    ? context.s['booking.request']
+                    : context.s['booking.requestAnother'],
             icon: 'assets/icons/calendar.svg',
             onPressed: onRequest,
           ),
@@ -155,7 +154,7 @@ class _MyBooking extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    '${formatBookingDay(booking.date)} · ',
+                    '${formatBookingDay(context.s, booking.date)} · ',
                     style: textTheme.titleMedium,
                   ),
                 ),
@@ -176,7 +175,7 @@ class _MyBooking extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.sm),
             Text(
-              bookingStatusLabel(booking.status),
+              bookingStatusLabel(context.s, booking.status),
               key: const ValueKey('booking-status'),
               style: textTheme.titleMedium!.copyWith(color: statusColor),
             ),
@@ -220,7 +219,7 @@ class _CancelButtonState extends State<_CancelButton> {
           }
         },
         child: Text(
-          _armed ? "Confirmer l'annulation" : 'Annuler le rendez-vous',
+          _armed ? context.s['adopt.cancelTitle'] : context.s['booking.cancel'],
           style: Theme.of(context).textTheme.titleSmall!.copyWith(
             color: _armed ? colors.urgent : colors.textSecondary,
           ),

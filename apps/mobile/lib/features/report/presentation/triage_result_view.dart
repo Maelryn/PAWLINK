@@ -12,6 +12,7 @@ import '../../../shared/widgets/tinted_button.dart';
 import '../../cases/data/case_models.dart';
 import '../../map/presentation/case_format.dart';
 import '../providers.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// What the reporter sees once the case is sent: the priority, the safety
 /// advice and the reminder to see a vet. The rules decide the priority; this
@@ -65,14 +66,14 @@ class TriageResultView extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Priorité'.toUpperCase(),
+                  context.s['result.priority'].toUpperCase(),
                   textAlign: TextAlign.center,
                   style: textTheme.labelMedium!.copyWith(
                     color: colors.textSecondary,
                   ),
                 ),
                 Text(
-                  triageLabel(analysis.triage),
+                  triageLabel(context.s, analysis.triage),
                   textAlign: TextAlign.center,
                   style: textTheme.displayLarge!.copyWith(color: color),
                 ),
@@ -81,16 +82,14 @@ class TriageResultView extends ConsumerWidget {
                   _Banner(
                     background: colors.monitor.withValues(alpha: 0.14),
                     color: colors.monitor,
-                    text:
-                        'Signalement en attente. Un modérateur le vérifie '
-                        'avant de le publier.',
+                    text: context.s['result.pending'],
                   )
                 else
                   _Banner(
                     background: colors.success.withValues(alpha: 0.14),
                     color: colors.success,
                     icon: 'assets/icons/check.svg',
-                    text: 'Cas envoyé · Il apparaît maintenant sur la carte.',
+                    text: context.s['result.sent'],
                   ),
                 const SizedBox(height: AppSpacing.xl),
                 _AnalysisCard(analysis: analysis, color: color),
@@ -111,7 +110,7 @@ class TriageResultView extends ConsumerWidget {
             children: [
               PrimaryButton(
                 key: const ValueKey('report-view-on-map'),
-                label: 'Voir sur la carte',
+                label: context.s['result.viewOnMap'],
                 icon: 'assets/icons/pin.svg',
                 onPressed:
                     pending
@@ -124,7 +123,7 @@ class TriageResultView extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               TintedButton(
                 key: const ValueKey('report-new'),
-                label: 'Nouveau signalement',
+                label: context.s['result.newReport'],
                 icon: 'assets/icons/plus.svg',
                 onPressed: controller.startOver,
               ),
@@ -219,7 +218,7 @@ class _AnalysisCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   child: Text(
-                    'Classé urgent par une règle de sécurité',
+                    context.s['result.forcedUrgent'],
                     style: textTheme.labelMedium!.copyWith(
                       color: colors.urgent,
                     ),
@@ -242,15 +241,14 @@ class _AnalysisCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Possiblement contagieux',
+                        context.s['result.contagiousTitle'],
                         style: textTheme.titleMedium!.copyWith(
                           color: colors.monitor,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "Limitez les contacts jusqu'à l'avis d'un "
-                        'vétérinaire.',
+                        context.s['result.contagiousBody'],
                         style: textTheme.bodyMedium!.copyWith(
                           color: colors.textSecondary,
                         ),
@@ -262,7 +260,7 @@ class _AnalysisCard extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.xl),
             Text(
-              'Conseils de sécurité',
+              context.s['result.safetyTips'],
               style: textTheme.titleSmall!.copyWith(
                 color: colors.textSecondary,
               ),

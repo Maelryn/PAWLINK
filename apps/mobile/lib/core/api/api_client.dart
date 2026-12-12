@@ -185,7 +185,7 @@ class ApiClient {
       throw ApiException(
         status: 0,
         code: 'BAD_RESPONSE',
-        message: 'Réponse inattendue du serveur : ${error.message}',
+        message: 'Unexpected server response: ${error.message}',
       );
     }
   }
@@ -208,9 +208,9 @@ class ApiClient {
     DioExceptionType.connectionTimeout ||
     DioExceptionType.sendTimeout ||
     DioExceptionType
-        .receiveTimeout => 'Le serveur met trop de temps à répondre.',
+        .receiveTimeout => 'The server is taking too long to respond.',
     DioExceptionType.connectionError =>
-      'Impossible de joindre le serveur. Vérifie qu\'il tourne et l\'adresse API.',
-    _ => 'Erreur réseau : ${error.message ?? error.type.name}',
+      'Could not reach the server. Check that it is running and the API address.',
+    _ => 'Network error: ${error.message ?? error.type.name}',
   };
 }

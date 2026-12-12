@@ -13,6 +13,7 @@ import '../data/adoption_models.dart';
 import '../providers.dart';
 import 'widgets/adopt_filter_chips.dart';
 import 'widgets/pet_card.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// Adopter tab: title, filter chips and the two-column grid of listings.
 class AdoptScreen extends ConsumerWidget {
@@ -121,10 +122,10 @@ class _TitleRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Trouvez un ami', style: textTheme.headlineLarge),
+                Text(context.s['adopt.title'], style: textTheme.headlineLarge),
                 const SizedBox(height: 7),
                 Text(
-                  'Sauvés, soignés et prêts pour un foyer.',
+                  context.s['adopt.subtitle'],
                   style: textTheme.bodyMedium!.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -205,15 +206,15 @@ class _EmptyState extends StatelessWidget {
           const Illustration('assets/illustrations/heart.png', size: 70),
           const SizedBox(height: AppSpacing.md),
           Text(
-            favorites ? 'Aucun favori' : 'Aucun animal pour le moment',
+            favorites ? context.s['adopt.emptyFavTitle'] : context.s['adopt.emptyTitle'],
             textAlign: TextAlign.center,
             style: textTheme.headlineMedium,
           ),
           const SizedBox(height: 4),
           Text(
             favorites
-                ? "Touchez le cœur d'un profil pour le retrouver ici."
-                : 'De nouveaux profils arrivent bientôt.',
+                ? context.s['adopt.emptyFavBody']
+                : context.s['adopt.emptyBody'],
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium!.copyWith(color: colors.textSecondary),
           ),
@@ -237,12 +238,12 @@ class _LoadError extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'Impossible de charger les animaux.',
+            context.s['common.loadAnimalsError'],
             style: Theme.of(
               context,
             ).textTheme.bodyMedium!.copyWith(color: colors.textSecondary),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+          TextButton(onPressed: onRetry, child: Text(context.s['common.retry'])),
         ],
       ),
     );

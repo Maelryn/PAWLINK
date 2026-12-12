@@ -1,3 +1,5 @@
+import '../../../core/i18n/app_strings.dart';
+
 /// The signed-in account, mirroring the API's `User` (`apps/backend/src/shared/types.ts`).
 class AuthUser {
   const AuthUser({
@@ -22,11 +24,11 @@ class AuthUser {
 
   bool get isAdmin => role == 'admin';
 
-  String get roleLabel => switch (role) {
-    'admin' => 'Administrateur',
-    'vet' => 'Vétérinaire',
-    'volunteer' => 'Bénévole',
-    _ => 'Citoyen',
+  String roleLabelFor(AppStrings strings) => switch (role) {
+    'admin' => strings['role.admin'],
+    'vet' => strings['role.vet'],
+    'volunteer' => strings['role.volunteer'],
+    _ => strings['role.reporter'],
   };
 
   String get initial =>

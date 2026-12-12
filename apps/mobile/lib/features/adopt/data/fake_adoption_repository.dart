@@ -1,25 +1,31 @@
 import 'adoption_models.dart';
 import 'adoption_repository.dart';
+import '../../../core/i18n/app_strings.dart';
+import '../../../core/i18n/locale_provider.dart';
 
 /// Stand-in until the backend exposes adoptions. Same six animals as the web
 /// mock (`apps/web/lib/mock/data.ts`), photos bundled from the Make file.
 class FakeAdoptionRepository implements AdoptionRepository {
   FakeAdoptionRepository({
     this.viewerId = 'me',
+    AppStrings? strings,
     List<AdoptionRequest> requests = const [],
     Set<String> favorites = const {},
-  }) : _requests = [...requests],
+  }) : _strings = strings ?? stringsForLocale(AppLocale.fr),
+       _requests = [...requests],
        _favorites = {...favorites},
        _profiles = _seed();
 
   /// Every request state reachable in the app: Loulou (a5) accepted, Pacha
   /// (a3) waiting for the owner, Kahwa (a4) on hold for someone else. The
   /// others are open.
-  factory FakeAdoptionRepository.demo() => FakeAdoptionRepository(
+  factory FakeAdoptionRepository.demo({AppStrings? strings}) =>
+      FakeAdoptionRepository(
+        strings: strings,
     requests: [
-      _seedRequest('r1', 'a5', 'me', RequestStatus.accepted),
-      _seedRequest('r2', 'a3', 'me', RequestStatus.sent),
-      _seedRequest('r3', 'a4', 'u9', RequestStatus.accepted),
+      _seedRequest('r1', 'a5', 'me', RequestStatus.accepted, strings ?? stringsForLocale(AppLocale.fr)),
+      _seedRequest('r2', 'a3', 'me', RequestStatus.sent, strings ?? stringsForLocale(AppLocale.fr)),
+      _seedRequest('r3', 'a4', 'u9', RequestStatus.accepted, strings ?? stringsForLocale(AppLocale.fr)),
     ],
   );
 
@@ -28,10 +34,11 @@ class FakeAdoptionRepository implements AdoptionRepository {
     String adoptionId,
     String from,
     RequestStatus status,
+    AppStrings strings,
   ) => AdoptionRequest(
     id: id,
     adoptionId: adoptionId,
-    from: UserLite(id: from, name: from == 'me' ? 'Moi' : 'Amine'),
+    from: UserLite(id: from, name: from == 'me' ? strings['report.me'] : 'Amine'),
     fromPhone: '+213 555 00 00 02',
     message: "J'ai un jardin et beaucoup de temps pour lui.",
     housing: HousingType.house,
@@ -42,6 +49,7 @@ class FakeAdoptionRepository implements AdoptionRepository {
 
   /// The signed-in user; auth is not wired yet.
   final String viewerId;
+  final AppStrings _strings;
   final List<AdoptionRequest> _requests;
   final List<AdoptionProfile> _profiles;
   final Set<String> _favorites;
@@ -89,7 +97,7 @@ class FakeAdoptionRepository implements AdoptionRepository {
     final request = AdoptionRequest(
       id: 'rq${DateTime.now().microsecondsSinceEpoch}',
       adoptionId: adoptionId,
-      from: UserLite(id: viewerId, name: 'Moi'),
+      from: UserLite(id: viewerId, name: _strings['report.me']),
       fromPhone: _viewerPhone,
       message: message,
       housing: housing,

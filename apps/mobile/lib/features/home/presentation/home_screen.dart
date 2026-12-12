@@ -11,6 +11,7 @@ import 'widgets/action_card.dart';
 import '../../../shared/widgets/brand_header.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/nearby_card.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// Accueil: header, hero, "Agir maintenant" cards and the live-map teaser.
 class HomeScreen extends ConsumerWidget {
@@ -32,32 +33,32 @@ class HomeScreen extends ConsumerWidget {
     final actions = [
       ActionCard(
         key: const ValueKey('home-action-report'),
-        title: 'Signaler',
-        subtitle: 'Un animal en détresse',
+        title: context.s['home.reportTitle'],
+        subtitle: context.s['home.reportSubtitle'],
         illustration: 'assets/illustrations/camera.png',
         tone: AppTone.blue,
         onTap: report,
       ),
       ActionCard(
         key: const ValueKey('home-action-adopt'),
-        title: 'Adopter',
-        subtitle: 'Trouvez votre compagnon',
+        title: context.s['nav.adopt'],
+        subtitle: context.s['home.adoptSubtitle'],
         illustration: 'assets/illustrations/heart.png',
         tone: AppTone.pink,
         onTap: () => context.go(AppRoutes.adopt),
       ),
       ActionCard(
         key: const ValueKey('home-action-services'),
-        title: 'Services',
-        subtitle: 'Soins et aide près de vous',
+        title: context.s['nav.services'],
+        subtitle: context.s['home.servicesSubtitle'],
         illustration: 'assets/illustrations/stethoscope.png',
         tone: AppTone.mint,
         onTap: () => context.go(AppRoutes.services),
       ),
       ActionCard(
         key: const ValueKey('home-action-emergency'),
-        title: 'Urgence',
-        subtitle: 'Voir la carte en direct',
+        title: context.s['home.emergencyTitle'],
+        subtitle: context.s['home.emergencySubtitle'],
         illustration: 'assets/illustrations/fire.png',
         tone: AppTone.peach,
         onTap: () => context.go(AppRoutes.map),
@@ -80,11 +81,11 @@ class HomeScreen extends ConsumerWidget {
             HomeHero(onReport: report),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Agir maintenant'.toUpperCase(),
+              context.s['home.actNow'].toUpperCase(),
               style: textTheme.labelMedium!.copyWith(color: colors.link),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Que voulez-vous faire ?', style: textTheme.headlineSmall),
+            Text(context.s['home.whatToDo'], style: textTheme.headlineSmall),
             const SizedBox(height: 14),
             for (var i = 0; i < actions.length; i += 2) ...[
               if (i > 0) const SizedBox(height: _gridGap),

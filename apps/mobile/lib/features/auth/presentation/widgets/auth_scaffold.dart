@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_background.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// The shell shared by Connexion and Inscription: back arrow, title, subtitle
 /// and one card holding the form. Kept apart so both pages stay consistent.
@@ -33,7 +34,7 @@ class AuthScaffold extends StatelessWidget {
                 child: IconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(Icons.arrow_back),
-                  tooltip: 'Retour',
+                  tooltip: context.s['common.back'],
                 ),
               ),
               const SizedBox(height: 6),

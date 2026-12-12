@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/brand_header.dart';
 import '../../providers.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Horizontal row of round filter chips: Tous, Favoris, Chien, Chat, Bétail.
 class AdoptFilterChips extends StatelessWidget {
@@ -54,12 +55,12 @@ class _RoundFilter extends StatelessWidget {
   static const double _circleSize = 54;
   static const double _imageSize = 36;
 
-  String get _label => switch (filter) {
-    AdoptFilter.all => 'Tous',
-    AdoptFilter.favorites => 'Favoris',
-    AdoptFilter.dog => 'Chien',
-    AdoptFilter.cat => 'Chat',
-    AdoptFilter.livestock => 'Bétail',
+  String _labelFor(AppStrings s) => switch (filter) {
+    AdoptFilter.all => s['adopt.filterAll'],
+    AdoptFilter.favorites => s['adopt.filterFavs'],
+    AdoptFilter.dog => s['species.dog'],
+    AdoptFilter.cat => s['species.cat'],
+    AdoptFilter.livestock => s['adopt.filterLivestock'],
   };
 
   String? get _illustration => switch (filter) {
@@ -79,7 +80,7 @@ class _RoundFilter extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: _label,
+      label: _labelFor(context.s),
       child: ExcludeSemantics(
         child: InkResponse(
           onTap: onTap,
@@ -127,7 +128,7 @@ class _RoundFilter extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(
-                _label,
+                _labelFor(context.s),
                 style: textTheme.labelSmall!.copyWith(
                   fontWeight: active ? FontWeight.w800 : FontWeight.w400,
                   color: active ? colors.link : colors.textSecondary,

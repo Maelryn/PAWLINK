@@ -6,6 +6,7 @@ import '../../../core/router/app_router.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../providers.dart';
 import 'widgets/auth_scaffold.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// Dedicated sign-in page (`/connexion`).
 class LoginScreen extends ConsumerStatefulWidget {
@@ -52,21 +53,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final busy = _submitting || state.busy;
 
     return AuthScaffold(
-      title: 'Se connecter',
-      subtitle:
-          'Retrouvez vos signalements, vos favoris et vos demandes d\'adoption.',
+      title: context.s['settings.login'],
+      subtitle: context.s['auth.loginSubtitle'],
       children: [
         AuthField(
           controller: _email,
-          label: 'Email',
-          hint: 'vous@exemple.dz',
+          label: context.s['auth.email'],
+          hint: context.s['auth.emailHint'],
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 12),
         AuthField(
           controller: _password,
-          label: 'Mot de passe',
+          label: context.s['auth.password'],
           hint: '••••••••',
           obscure: true,
           textInputAction: TextInputAction.done,
@@ -75,7 +75,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         if (state.error != null) AuthError(message: state.error!),
         const SizedBox(height: 18),
         PrimaryButton(
-          label: busy ? 'Connexion…' : 'Se connecter',
+          label: busy ? context.s['auth.loggingIn'] : context.s['settings.login'],
           onPressed: busy ? null : _submit,
         ),
         const SizedBox(height: 6),
@@ -83,7 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: TextButton(
             onPressed:
                 busy ? null : () => context.pushReplacement(AppRoutes.register),
-            child: const Text('Pas encore de compte ? Créer un compte'),
+            child: Text(context.s['auth.noAccount']),
           ),
         ),
       ],

@@ -266,13 +266,15 @@ class Case {
   }
 
   Case copyWith({
+    String? title,
+    String? description,
     CaseStatus? status,
     List<CaseHelper>? helpers,
     NextHelp? nextHelp,
     DateTime? updatedAt,
   }) => Case(
     id: id,
-    title: title,
+    title: title ?? this.title,
     species: species,
     category: category,
     count: count,
@@ -280,7 +282,7 @@ class Case {
     triage: triage,
     location: location,
     photos: photos,
-    description: description,
+    description: description ?? this.description,
     conditionTags: conditionTags,
     reporter: reporter,
     ai: ai,

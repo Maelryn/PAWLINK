@@ -20,6 +20,7 @@ import 'map_markers.dart';
 import 'widgets/case_preview_card.dart';
 import 'widgets/map_panel.dart';
 import 'widgets/map_pin.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// Carte tab: OpenStreetMap under a floating header and panel, a pin per case
 /// (clustered when close), and a preview card when a pin is tapped.
@@ -105,11 +106,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (!mounted) return;
     if (position == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Position indisponible. Activez la localisation pour PawLink.',
-          ),
-        ),
+        SnackBar(content: Text(context.s['map.locationUnavailable'])),
       );
       return;
     }
@@ -316,7 +313,7 @@ class _Overlay extends ConsumerWidget {
             children: [
               PrimaryButton(
                 key: const ValueKey('map-report'),
-                label: 'Signaler ici',
+                label: context.s['map.reportHere'],
                 icon: 'assets/icons/camera.svg',
                 onPressed: () => context.push(AppRoutes.report),
               ),
@@ -370,7 +367,7 @@ class _LocateButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Ma position',
+      label: context.s['map.myPosition'],
       child: ExcludeSemantics(
         child: DecoratedBox(
           decoration: BoxDecoration(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// Round "x" that closes a bottom sheet.
 class RoundCloseButton extends StatelessWidget {
@@ -18,7 +19,7 @@ class RoundCloseButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Fermer',
+      label: context.s['common.close'],
       child: ExcludeSemantics(
         child: Material(
           color: colors.surfaceVariant,

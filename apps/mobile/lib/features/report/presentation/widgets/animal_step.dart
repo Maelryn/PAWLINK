@@ -10,6 +10,7 @@ import '../../../map/presentation/case_format.dart' show speciesLabel;
 import '../../data/report_models.dart';
 import '../../providers.dart';
 import 'step_header.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Step 3: which animal, and how many.
 class AnimalStep extends ConsumerWidget {
@@ -23,9 +24,9 @@ class AnimalStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StepHeader(
+        StepHeader(
           icon: 'assets/icons/paw-print.svg',
-          title: 'Quel animal ?',
+          title: context.s['animal.title'],
         ),
         GridView.count(
           crossAxisCount: 4,
@@ -68,7 +69,7 @@ class _SpeciesTile extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     final illustration = speciesIllustration(species);
-    final label = speciesLabel(species);
+    final label = speciesLabel(context.s, species);
 
     return Semantics(
       button: true,
@@ -157,12 +158,12 @@ class _CountRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text("Combien d'animaux ?", style: textTheme.labelLarge),
+              child: Text(context.s['animal.count'], style: textTheme.labelLarge),
             ),
             _RoundStepper(
               key: const ValueKey('report-count-minus'),
               icon: 'assets/icons/minus.svg',
-              label: 'Un de moins',
+              label: context.s['animal.oneLess'],
               onTap: count > 1 ? () => onChanged(count - 1) : null,
             ),
             SizedBox(
@@ -176,7 +177,7 @@ class _CountRow extends StatelessWidget {
             _RoundStepper(
               key: const ValueKey('report-count-plus'),
               icon: 'assets/icons/plus.svg',
-              label: 'Un de plus',
+              label: context.s['animal.oneMore'],
               onTap: () => onChanged(count + 1),
             ),
           ],

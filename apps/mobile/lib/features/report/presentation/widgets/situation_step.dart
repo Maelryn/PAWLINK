@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../data/report_models.dart';
 import '../../providers.dart';
 import 'step_header.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Step 4: what is going on. Tags to touch, then a few words.
 class SituationStep extends ConsumerStatefulWidget {
@@ -44,10 +45,10 @@ class _SituationStepState extends ConsumerState<SituationStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StepHeader(
+        StepHeader(
           icon: 'assets/icons/stethoscope.svg',
-          title: 'Que se passe-t-il ?',
-          body: 'Touchez ce que vous voyez, puis ajoutez quelques mots.',
+          title: context.s['situation.title'],
+          body: context.s['situation.subtitle'],
         ),
         Wrap(
           spacing: AppSpacing.sm,
@@ -71,9 +72,7 @@ class _SituationStepState extends ConsumerState<SituationStep> {
           textCapitalization: TextCapitalization.sentences,
           style: textTheme.bodyLarge,
           decoration: InputDecoration(
-            hintText:
-                'Ex. : Le chien boite et a des brûlures aux pattes. Il est '
-                'près de la station-service.',
+            hintText: context.s['situation.hint'],
             hintStyle: textTheme.bodyLarge!.copyWith(color: colors.textMuted),
             filled: true,
             fillColor: colors.surface,
@@ -90,8 +89,7 @@ class _SituationStepState extends ConsumerState<SituationStep> {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'Les faux signalements font perdre du temps aux secouristes : '
-          'PawLink vérifie chaque signalement.',
+          context.s['situation.falseReports'],
           style: textTheme.bodySmall!.copyWith(color: colors.textSecondary),
         ),
       ],
@@ -133,7 +131,7 @@ class _TagChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: tag.label,
+      label: tagLabel(context.s, tag.id),
       child: ExcludeSemantics(
         child: Material(
           color: fill,
@@ -149,7 +147,7 @@ class _TagChip extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   child: Text(
-                    tag.label,
+                    tagLabel(context.s, tag.id),
                     style: textTheme.titleSmall!.copyWith(color: text),
                   ),
                 ),

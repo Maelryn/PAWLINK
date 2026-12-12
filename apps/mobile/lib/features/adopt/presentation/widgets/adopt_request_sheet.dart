@@ -9,6 +9,7 @@ import '../../data/adoption_models.dart';
 import '../../providers.dart';
 import '../adopt_format.dart';
 import 'pet_card.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Opens the adoption request form. Resolves to true once the request was sent.
 Future<bool?> showAdoptRequestSheet(BuildContext context, AdoptionProfile pet) {
@@ -127,7 +128,7 @@ class _AdoptRequestSheetState extends ConsumerState<AdoptRequestSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Demande d'adoption",
+                        context.s['adoptRequest.title'],
                         style: textTheme.titleSmall!.copyWith(
                           color: colors.textSecondary,
                         ),
@@ -146,14 +147,13 @@ class _AdoptRequestSheetState extends ConsumerState<AdoptRequestSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              "Le propriétaire lit votre demande. S'il accepte, vous recevez "
-              "chacun le numéro de l'autre pour vous rencontrer.",
+              context.s['adoptRequest.intro'],
               style: textTheme.bodyMedium!.copyWith(
                 color: colors.textSecondary,
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text('Votre logement', style: textTheme.titleLarge),
+            Text(context.s['adoptRequest.housing'], style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
@@ -176,7 +176,7 @@ class _AdoptRequestSheetState extends ConsumerState<AdoptRequestSheet> {
               onChanged: (v) => setState(() => _experience = v),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text('Parlez de vous', style: textTheme.titleLarge),
+            Text(context.s['adoptRequest.aboutYou'], style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               key: const ValueKey('adopt-message'),
@@ -187,9 +187,7 @@ class _AdoptRequestSheetState extends ConsumerState<AdoptRequestSheet> {
               textCapitalization: TextCapitalization.sentences,
               style: textTheme.bodyLarge,
               decoration: InputDecoration(
-                hintText:
-                    "Présentez-vous et dites pourquoi vous voulez "
-                    "l'adopter",
+                hintText: context.s['adoptRequest.aboutHint'],
                 hintStyle: textTheme.bodyLarge!.copyWith(
                   color: colors.textMuted,
                 ),
@@ -211,7 +209,7 @@ class _AdoptRequestSheetState extends ConsumerState<AdoptRequestSheet> {
             const SizedBox(height: AppSpacing.xl),
             if (_failed) ...[
               Text(
-                "Impossible d'envoyer la demande. Réessayez.",
+                context.s['adoptRequest.sendError'],
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium!.copyWith(color: colors.urgent),
               ),
@@ -221,7 +219,7 @@ class _AdoptRequestSheetState extends ConsumerState<AdoptRequestSheet> {
               width: double.infinity,
               child: PrimaryButton(
                 key: const ValueKey('adopt-send'),
-                label: 'Envoyer la demande',
+                label: context.s['adoptRequest.send'],
                 onPressed: _ready && !_sending ? _send : null,
               ),
             ),
@@ -246,7 +244,7 @@ class _CloseButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Fermer',
+      label: context.s['common.close'],
       child: ExcludeSemantics(
         child: Material(
           color: colors.surfaceVariant,
@@ -297,7 +295,7 @@ class _HousingTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: housingLabel(housing),
+      label: housingLabel(context.s, housing),
       child: ExcludeSemantics(
         child: Material(
           color: selected ? colors.primaryContainer : colors.surface,
@@ -318,7 +316,7 @@ class _HousingTile extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
                   child: Text(
-                    housingLabel(housing),
+                    housingLabel(context.s, housing),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleSmall!.copyWith(
                       color: selected ? colors.link : colors.textPrimary,
@@ -358,7 +356,7 @@ class _ExperienceRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                "J'ai déjà eu des animaux",
+                context.s['adoptRequest.hadPets'],
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -408,8 +406,7 @@ class _PhoneRule extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                "Votre numéro n'est partagé que si le propriétaire accepte. "
-                'Vous recevez le sien au même moment.',
+                context.s['adoptRequest.phoneNote'],
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),

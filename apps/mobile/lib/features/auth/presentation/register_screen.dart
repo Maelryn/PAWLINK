@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../providers.dart';
 import 'widgets/auth_scaffold.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// Dedicated sign-up page (`/inscription`): the account form, then the SMS code
 /// that confirms the phone number.
@@ -100,11 +101,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final busy = _submitting || state.busy;
 
     return AuthScaffold(
-      title: _awaitingCode ? 'Vérifier le numéro' : 'Créer un compte',
-      subtitle:
-          _awaitingCode
-              ? 'Saisissez le code reçu par SMS pour activer votre compte.'
-              : 'Signalez un animal, proposez votre aide et adoptez près de chez vous.',
+      title: context.s[_awaitingCode ? 'auth.verifyTitle' : 'auth.registerTitle'],
+      subtitle: context.s[_awaitingCode ? 'auth.verifySubtitle' : 'auth.registerSubtitle'],
       children:
           _awaitingCode
               ? _codeForm(busy, state.error)
@@ -113,39 +111,39 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   List<Widget> _accountForm(bool busy, String? error) => [
-    AuthField(controller: _name, label: 'Nom complet', hint: 'Nour Benali'),
+    AuthField(controller: _name, label: context.s['auth.fullName'], hint: context.s['auth.nameHint']),
     const SizedBox(height: 12),
     AuthField(
       controller: _email,
-      label: 'Email',
-      hint: 'vous@exemple.dz',
+      label: context.s['auth.email'],
+      hint: context.s['auth.emailHint'],
       keyboardType: TextInputType.emailAddress,
     ),
     const SizedBox(height: 12),
     AuthField(
       controller: _phone,
-      label: 'Téléphone',
+      label: context.s['auth.phone'],
       hint: '+213 555 12 34 56',
       keyboardType: TextInputType.phone,
     ),
     const SizedBox(height: 12),
     AuthField(
       controller: _password,
-      label: 'Mot de passe',
-      hint: '8 caractères minimum',
+      label: context.s['auth.password'],
+      hint: context.s['auth.passwordHint'],
       obscure: true,
     ),
     if (error != null) AuthError(message: error),
     const SizedBox(height: 18),
     PrimaryButton(
-      label: busy ? 'Création…' : 'Créer mon compte',
+      label: busy ? context.s['auth.creating'] : context.s['auth.createMine'],
       onPressed: busy ? null : _register,
     ),
     const SizedBox(height: 6),
     Center(
       child: TextButton(
         onPressed: busy ? null : () => context.pushReplacement(AppRoutes.login),
-        child: const Text('Déjà un compte ? Se connecter'),
+        child: Text(context.s['auth.haveAccount']),
       ),
     ),
   ];
@@ -154,32 +152,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final colors = context.colors;
     return [
       Text(
-        'Code envoyé au ${_pendingPhone ?? ''}',
+        context.s.fmt('auth.codeSent', {'phone': _pendingPhone ?? ''}),
         style: TextStyle(color: colors.textSecondary, fontSize: 13),
       ),
       if (_devCode != null) ...[
         const SizedBox(height: 6),
         Text(
-          'Mode local : le code est $_devCode (SMS console).',
+          context.s.fmt('auth.devCode', {'code': _devCode}),
           style: TextStyle(color: colors.textTertiary, fontSize: 12),
         ),
       ],
       const SizedBox(height: 12),
       AuthField(
         controller: _code,
-        label: 'Code à 6 chiffres',
+        label: context.s['auth.otpLabel'],
         hint: '123456',
         keyboardType: TextInputType.number,
       ),
       if (error != null) AuthError(message: error),
       const SizedBox(height: 18),
       PrimaryButton(
-        label: busy ? 'Vérification…' : 'Vérifier et activer',
+        label: busy ? context.s['auth.verifying'] : context.s['auth.verifyActivate'],
         onPressed: busy ? null : _verify,
       ),
       TextButton(
         onPressed: busy ? null : _resend,
-        child: const Text('Renvoyer le code'),
+        child: Text(context.s['auth.resendCode']),
       ),
     ];
   }

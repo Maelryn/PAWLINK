@@ -7,6 +7,7 @@ import '../../../../shared/widgets/tinted_button.dart';
 import '../../data/report_models.dart';
 import '../../providers.dart';
 import 'step_header.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Step 2: where the animal is, from the phone's position. It must be inside
 /// Algeria. Without location, a demo position is offered; a report made with
@@ -55,10 +56,10 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StepHeader(
+        StepHeader(
           icon: 'assets/icons/pin.svg',
-          title: "Où se trouve l'animal ?",
-          body: 'Le signalement est placé à votre position.',
+          title: context.s['location.title'],
+          body: context.s['location.subtitle'],
         ),
         if (state.location == LocationStatus.locating)
           Padding(
@@ -74,7 +75,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  'Vérification de votre position…',
+                  context.s['location.checking'],
                   style: textTheme.titleSmall!.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -88,18 +89,16 @@ class _LocationStepState extends ConsumerState<LocationStep> {
               icon: 'assets/icons/pin.svg',
               accent: colors.monitor,
               background: colors.monitor.withValues(alpha: 0.12),
-              title: 'Position de démo',
-              body:
-                  'Ce signalement sera marqué « pas sur place » et ne '
-                  'comptera pas comme vérifié.',
+              title: context.s['location.demoTitle'],
+              body: context.s['location.demoBody'],
             )
           else
             InfoNote(
               icon: 'assets/icons/locate-fixed.svg',
               accent: colors.success,
               background: colors.success.withValues(alpha: 0.12),
-              title: 'Position trouvée',
-              body: 'Vous êtes près de l\'animal ✓',
+              title: context.s['location.foundTitle'],
+              body: context.s['location.foundBody'],
             ),
           const SizedBox(height: AppSpacing.sm),
           Directionality(
@@ -121,7 +120,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
             textCapitalization: TextCapitalization.sentences,
             style: textTheme.bodyLarge,
             decoration: InputDecoration(
-              hintText: 'Repère, rue, village (optionnel)',
+              hintText: context.s['location.addressHint'],
               hintStyle: textTheme.bodyLarge!.copyWith(color: colors.textMuted),
               filled: true,
               fillColor: colors.surface,
@@ -142,7 +141,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           if (!position.isDemo) ...[
             const SizedBox(height: AppSpacing.md),
             TintedButton(
-              label: 'Actualiser ma position',
+              label: context.s['location.refresh'],
               icon: 'assets/icons/locate-fixed.svg',
               onPressed: controller.locate,
             ),
@@ -154,23 +153,17 @@ class _LocationStepState extends ConsumerState<LocationStep> {
             icon: 'assets/icons/pin.svg',
             accent: colors.urgent,
             background: colors.urgentContainer,
-            title:
-                state.location == LocationStatus.outside
-                    ? 'PawLink est disponible uniquement en Algérie'
-                    : 'Activez la localisation',
-            body:
-                state.location == LocationStatus.outside
-                    ? 'Votre position semble être hors d\'Algérie. Signaler, '
-                        'publier et s\'inscrire sont réservés aux personnes '
-                        'en Algérie.'
-                    : 'Pour garder les signalements fiables, PawLink a '
-                        'besoin de votre position. Autorisez la localisation '
-                        'dans les réglages du téléphone, puis réessayez.',
+            title: context.s[state.location == LocationStatus.outside
+                ? 'location.outsideTitle'
+                : 'location.deniedTitle'],
+            body: context.s[state.location == LocationStatus.outside
+                ? 'location.outsideBody'
+                : 'location.deniedBody'],
           ),
           const SizedBox(height: AppSpacing.md),
           TintedButton(
             key: const ValueKey('report-retry-location'),
-            label: 'Réessayer',
+            label: context.s['common.retry'],
             icon: 'assets/icons/locate-fixed.svg',
             onPressed: controller.locate,
           ),
@@ -185,12 +178,10 @@ class _LocationStepState extends ConsumerState<LocationStep> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Juste pour essayer ?', style: textTheme.titleMedium),
+                  Text(context.s['location.tryDemoTitle'], style: textTheme.titleMedium),
                   const SizedBox(height: 2),
                   Text(
-                    'Utilisez une position de démo. Ce que vous publiez sera '
-                    'marqué « pas sur place » et ne comptera pas comme '
-                    'vérifié.',
+                    context.s['location.tryDemoBody'],
                     style: textTheme.bodyMedium!.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -198,7 +189,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
                   const SizedBox(height: AppSpacing.md),
                   TintedButton(
                     key: const ValueKey('report-demo-position'),
-                    label: 'Utiliser la position de démo',
+                    label: context.s['location.useDemo'],
                     icon: 'assets/icons/pin.svg',
                     onPressed: controller.useDemoPosition,
                   ),

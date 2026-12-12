@@ -5,11 +5,12 @@ import '../../core/api/api_exception.dart';
 import '../../core/api/api_providers.dart';
 import 'data/auth_models.dart';
 import 'data/auth_repository.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// Null in demo mode: the account screen then explains that sign-in needs the API.
 final authRepositoryProvider = Provider<AuthRepository?>((ref) {
   if (!ApiConfig.on(ApiFeature.auth)) return null;
-  return ApiAuthRepository(ref.watch(apiClientProvider));
+  return ApiAuthRepository(ref.watch(apiClientProvider), ref.watch(appStringsProvider));
 });
 
 class AuthState {
@@ -62,7 +63,7 @@ class AuthController extends Notifier<AuthState> {
       state = AuthState(user: user);
       return true;
     } on ApiException catch (error) {
-      state = state.copyWith(busy: false, error: error.message);
+      state = state.copyWith(busy: false, error: error.localized(ref.read(appStringsProvider)));
       return false;
     }
   }
@@ -87,7 +88,7 @@ class AuthController extends Notifier<AuthState> {
       state = state.copyWith(busy: false);
       return sent;
     } on ApiException catch (error) {
-      state = state.copyWith(busy: false, error: error.message);
+      state = state.copyWith(busy: false, error: error.localized(ref.read(appStringsProvider)));
       return null;
     }
   }
@@ -104,7 +105,7 @@ class AuthController extends Notifier<AuthState> {
       state = AuthState(user: user);
       return true;
     } on ApiException catch (error) {
-      state = state.copyWith(busy: false, error: error.message);
+      state = state.copyWith(busy: false, error: error.localized(ref.read(appStringsProvider)));
       return false;
     }
   }

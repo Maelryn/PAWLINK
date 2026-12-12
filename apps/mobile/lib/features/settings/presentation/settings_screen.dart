@@ -7,6 +7,8 @@ import '../../../core/api/api_config.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/i18n/app_strings.dart';
+import '../../../core/i18n/locale_provider.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -26,6 +28,8 @@ class SettingsScreen extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final themeMode = ref.watch(themeModeProvider);
     final apiOn = ref.watch(authRepositoryProvider) != null;
+    final s = ref.watch(appStringsProvider);
+    final locale = ref.watch(localeProvider);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -39,11 +43,11 @@ class SettingsScreen extends ConsumerWidget {
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.arrow_back),
-                    tooltip: 'Retour',
+                    tooltip: s['common.back'],
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'Paramètres',
+                    s['settings.title'],
                     style: TextStyle(
                       color: colors.textPrimary,
                       fontSize: 22,
@@ -53,50 +57,62 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              _AccountCard(auth: auth, apiOn: apiOn),
+              _AccountCard(auth: auth, apiOn: apiOn, strings: s),
               const SizedBox(height: 24),
-              const _SectionLabel('Apparence'),
+              _SectionLabel(s['settings.appearance']),
               _Group(
                 children: [
                   _ThemeRow(
+                    strings: s,
                     mode: themeMode,
                     onSelect: ref.read(themeModeProvider.notifier).select,
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              const _SectionLabel('Application'),
+              _SectionLabel(s['settings.language']),
+              _Group(
+                children: [
+                  _LanguageRow(
+                    strings: s,
+                    locale: locale,
+                    onSelect: ref.read(localeProvider.notifier).select,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _SectionLabel(s['settings.appSection']),
               _Group(
                 children: [
                   _ActionRow(
                     icon: 'bell.svg',
-                    label: 'Notifications',
+                    label: s['settings.notifications'],
                     onTap: () => context.push(AppRoutes.notifications),
                   ),
                   const _Divider(),
-                  const _InfoRow(
+                  _InfoRow(
                     icon: 'settings.svg',
-                    title: 'Version',
+                    title: s['settings.version'],
                     value: _version,
                   ),
                   const _Divider(),
                   _InfoRow(
                     icon: 'pin.svg',
-                    title: 'Données',
+                    title: s['settings.data'],
                     value:
                         ApiConfig.enabled
                             ? 'API · ${Uri.tryParse(ApiConfig.baseUrl)?.host ?? ApiConfig.baseUrl}'
-                            : 'Démo · stockées sur le téléphone',
+                            : s['settings.demoData'],
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              const _SectionLabel('À propos'),
-              _Group(children: const [_AboutRow()]),
+              _SectionLabel(s['settings.about']),
+              _Group(children: [_AboutRow(strings: s)]),
               const SizedBox(height: 28),
               Center(
                 child: Text(
-                  'PawLink · Algérie',
+                  s['settings.footer'],
                   style: TextStyle(color: colors.textMuted, fontSize: 12),
                 ),
               ),
@@ -110,15 +126,21 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _AccountCard extends ConsumerWidget {
-  const _AccountCard({required this.auth, required this.apiOn});
+  const _AccountCard({
+    required this.auth,
+    required this.apiOn,
+    required this.strings,
+  });
 
   final AuthState auth;
   final bool apiOn;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final user = auth.user;
+    final s = strings;
 
     if (user == null) {
       return _Group(
@@ -129,7 +151,7 @@ class _AccountCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Vous n\'êtes pas connecté',
+                  s['settings.notConnected'],
                   style: TextStyle(
                     color: colors.textPrimary,
                     fontSize: 16,
@@ -139,9 +161,8 @@ class _AccountCard extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text(
                   apiOn
-                      ? 'Connectez-vous pour signaler un animal, proposer votre aide ou adopter.'
-                      : 'La connexion nécessite le serveur : relancez l\'app avec '
-                          '--dart-define=API_BASE_URL=… et API_FEATURES=auth,cases.',
+                      ? s['settings.notConnectedApi']
+                      : s['settings.notConnectedDemo'],
                   style: TextStyle(
                     color: colors.textSecondary,
                     fontSize: 13,
@@ -151,13 +172,13 @@ class _AccountCard extends ConsumerWidget {
                 if (apiOn) ...[
                   const SizedBox(height: 16),
                   PrimaryButton(
-                    label: 'Se connecter',
+                    label: s['settings.login'],
                     onPressed: () => context.push(AppRoutes.login),
                   ),
                   const SizedBox(height: 4),
                   TextButton(
                     onPressed: () => context.push(AppRoutes.register),
-                    child: const Text('Créer un compte'),
+                    child: Text(s['settings.createAccount']),
                   ),
                 ],
               ],
@@ -209,7 +230,7 @@ class _AccountCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              _RoleBadge(user: user),
+              _RoleBadge(user: user, strings: s),
             ],
           ),
         ),
@@ -217,7 +238,7 @@ class _AccountCard extends ConsumerWidget {
         const _Divider(),
         _ActionRow(
           icon: 'lock.svg',
-          label: auth.busy ? 'Déconnexion…' : 'Se déconnecter',
+          label: auth.busy ? s['settings.loggingOut'] : s['settings.logout'],
           danger: true,
           onTap: auth.busy ? null : () => _confirmLogout(context, ref),
         ),
@@ -227,24 +248,22 @@ class _AccountCard extends ConsumerWidget {
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final colors = context.colors;
+    final s = ref.read(appStringsProvider);
     final confirmed = await showDialog<bool>(
       context: context,
       builder:
           (dialog) => AlertDialog(
-            title: const Text('Se déconnecter ?'),
-            content: const Text(
-              'Vos signalements restent en ligne. Vous devrez vous reconnecter '
-              'pour agir en votre nom.',
-            ),
+            title: Text(s['settings.logoutTitle']),
+            content: Text(s['settings.logoutBody']),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialog).pop(false),
-                child: const Text('Annuler'),
+                child: Text(s['common.cancel']),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: colors.urgent),
                 onPressed: () => Navigator.of(dialog).pop(true),
-                child: const Text('Se déconnecter'),
+                child: Text(s['settings.logout']),
               ),
             ],
           ),
@@ -256,9 +275,10 @@ class _AccountCard extends ConsumerWidget {
 }
 
 class _RoleBadge extends StatelessWidget {
-  const _RoleBadge({required this.user});
+  const _RoleBadge({required this.user, required this.strings});
 
   final AuthUser user;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +290,7 @@ class _RoleBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        user.roleLabel,
+        user.roleLabelFor(strings),
         style: TextStyle(
           color: colors.primary,
           fontSize: 11,
@@ -282,14 +302,20 @@ class _RoleBadge extends StatelessWidget {
 }
 
 class _ThemeRow extends StatelessWidget {
-  const _ThemeRow({required this.mode, required this.onSelect});
+  const _ThemeRow({
+    required this.strings,
+    required this.mode,
+    required this.onSelect,
+  });
 
+  final AppStrings strings;
   final ThemeMode mode;
   final ValueChanged<ThemeMode> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final s = strings;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
       child: Column(
@@ -300,7 +326,7 @@ class _ThemeRow extends StatelessWidget {
               _IconBubble(icon: 'sliders.svg'),
               const SizedBox(width: 12),
               Text(
-                'Thème',
+                s['settings.theme'],
                 style: TextStyle(
                   color: colors.textPrimary,
                   fontSize: 15,
@@ -312,10 +338,10 @@ class _ThemeRow extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              for (final choice in const [
-                (ThemeMode.system, 'Système'),
-                (ThemeMode.light, 'Clair'),
-                (ThemeMode.dark, 'Sombre'),
+              for (final choice in [
+                (ThemeMode.system, s['theme.system']),
+                (ThemeMode.light, s['theme.light']),
+                (ThemeMode.dark, s['theme.dark']),
               ]) ...[
                 Expanded(
                   child: _ThemeChoice(
@@ -325,6 +351,65 @@ class _ThemeRow extends StatelessWidget {
                   ),
                 ),
                 if (choice.$1 != ThemeMode.dark) const SizedBox(width: 8),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class _LanguageRow extends StatelessWidget {
+  const _LanguageRow({
+    required this.strings,
+    required this.locale,
+    required this.onSelect,
+  });
+
+  final AppStrings strings;
+  final AppLocale locale;
+  final ValueChanged<AppLocale> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final s = strings;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _IconBubble(icon: 'sliders.svg'),
+              const SizedBox(width: 12),
+              Text(
+                s['settings.language'],
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final choice in [
+                (AppLocale.fr, s['language.fr']),
+                (AppLocale.en, s['language.en']),
+              ]) ...[
+                Expanded(
+                  child: _ThemeChoice(
+                    label: choice.$2,
+                    selected: locale == choice.$1,
+                    onTap: () => onSelect(choice.$1),
+                  ),
+                ),
+                if (choice.$1 != AppLocale.en) const SizedBox(width: 8),
               ],
             ],
           ),
@@ -478,7 +563,9 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _AboutRow extends StatelessWidget {
-  const _AboutRow();
+  const _AboutRow({required this.strings});
+
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -490,8 +577,7 @@ class _AboutRow extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            'Signaler, soigner, adopter près de chez vous. '
-            'PawLink est une plateforme algérienne de sauvetage animal.',
+            strings['settings.aboutText'],
             style: TextStyle(
               color: colors.textSecondary,
               fontSize: 13,

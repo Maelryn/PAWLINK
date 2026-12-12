@@ -3,6 +3,7 @@
 // the rules and the reporter's answers can only raise the level, and the
 // advice always ends with "see a vet".
 
+import '../../../core/i18n/app_strings.dart';
 import '../../adopt/data/adoption_models.dart' show Species;
 import '../../cases/data/case_models.dart';
 
@@ -77,65 +78,54 @@ const _injuredTags = {
   'bleeding',
 };
 
+/// Tag id -> AppStrings key (`triage.sign.<tag>`), resolved in analyzeReport.
 const _signs = {
-  'trapped': "L'animal ne peut pas s'éloigner seul",
-  'smoke': 'Exposition à la fumée signalée',
-  'fire': "Feu à proximité de l'animal",
-  'burned': 'Traces de brûlures visibles',
-  'injured': 'Signes de blessure ou de douleur',
-  'bleeding': 'Saignement actif signalé',
-  'stressed': 'Signes de stress ou de panique',
-  'lost': 'Séparé de son propriétaire',
-  'breathing': 'Difficultés respiratoires',
-  'abandoned': 'Laissé sans personne',
-  'young': 'Animaux très jeunes',
-  'evacuated': 'Déjà évacué en sécurité',
-  'needs-food': 'Peu de nourriture',
-  'needs-shelter': "Pas d'abri adapté",
-  'thin': 'Perte de poids visible',
-  'eyes': 'Écoulement des yeux',
-  'sneezing': 'Éternuements fréquents',
-  'dehydrated': 'Déshydratation possible',
-  'skin': 'Perte de poils ou lésions',
-  'itching': 'Se gratte beaucoup',
-  'limping': 'Boiterie',
-  'coughing': 'Toux',
-  'not-eating': 'Appétit réduit',
-  'heat': 'Forte exposition à la chaleur',
+  'trapped': 'triage.sign.trapped',
+  'smoke': 'triage.sign.smoke',
+  'fire': 'triage.sign.fire',
+  'burned': 'triage.sign.burned',
+  'injured': 'triage.sign.injured',
+  'bleeding': 'triage.sign.bleeding',
+  'stressed': 'triage.sign.stressed',
+  'lost': 'triage.sign.lost',
+  'breathing': 'triage.sign.breathing',
+  'abandoned': 'triage.sign.abandoned',
+  'young': 'triage.sign.young',
+  'evacuated': 'triage.sign.evacuated',
+  'needs-food': 'triage.sign.needs-food',
+  'needs-shelter': 'triage.sign.needs-shelter',
+  'thin': 'triage.sign.thin',
+  'eyes': 'triage.sign.eyes',
+  'sneezing': 'triage.sign.sneezing',
+  'dehydrated': 'triage.sign.dehydrated',
+  'skin': 'triage.sign.skin',
+  'itching': 'triage.sign.itching',
+  'limping': 'triage.sign.limping',
+  'coughing': 'triage.sign.coughing',
+  'not-eating': 'triage.sign.not-eating',
+  'heat': 'triage.sign.heat',
 };
 
-const _healthy = 'Aucun problème visible';
-const _notConscious = 'Inconscient';
-const _heavyBleeding = 'Saigne beaucoup';
-const _cantWalk = 'Ne peut pas se lever ni marcher';
-const _notEating = 'Ne boit pas, ne mange pas';
+const _healthyKey = 'triage.sign.healthy';
+const _notConsciousKey = 'triage.sign.notConscious';
+const _heavyBleedingKey = 'triage.sign.heavyBleeding';
+const _cantWalkKey = 'triage.sign.cantWalk';
+const _notEatingKey = 'triage.sign.notEating';
 
-const _adviceDistance =
-    'Approchez doucement et gardez vos distances : un animal effrayé peut '
-    'mordre ou ruer.';
-const _adviceNoFood =
-    'Ne donnez pas de médicaments humains et ne forcez pas à manger.';
-const _adviceCool =
-    "Mettez l'animal à l'ombre et refroidissez les brûlures à l'eau propre "
-    'tiède, jamais de glace.';
-const _adviceNoOintment =
-    'Ne mettez ni crème, ni huile, ni beurre sur les brûlures.';
-const _adviceSmoke =
-    "Amenez l'animal à l'air frais dès que c'est sans danger pour vous.";
-const _advicePressure =
-    'En cas de saignement, appuyez doucement un tissu propre sur la plaie.';
-const _adviceWater = "Proposez de l'eau fraîche en petite quantité, souvent.";
-const _adviceWarm = 'Gardez les petits au chaud et ensemble.';
-const _adviceYourSafety =
-    "N'entrez jamais dans une zone de feu. Suivez les consignes de la "
-    'Protection civile.';
-const _adviceIsolate = "Séparez l'animal des autres animaux si possible.";
-const _adviceBowls = 'Ne partagez pas les gamelles de nourriture ou d\'eau.';
-const _adviceHands =
-    'Lavez-vous les mains après chaque contact, portez des gants si possible.';
-const _adviceVet = 'Contactez un vétérinaire dès que possible.';
-const _adviceHerd =
-    'Gardez le troupeau groupé et calme, évitez les bruits forts.';
+const _adviceDistanceKey = 'triage.advice.distance';
+const _adviceNoFoodKey = 'triage.advice.noFood';
+const _adviceCoolKey = 'triage.advice.cool';
+const _adviceNoOintmentKey = 'triage.advice.noOintment';
+const _adviceSmokeKey = 'triage.advice.smoke';
+const _advicePressureKey = 'triage.advice.pressure';
+const _adviceWaterKey = 'triage.advice.water';
+const _adviceWarmKey = 'triage.advice.warm';
+const _adviceYourSafetyKey = 'triage.advice.yourSafety';
+const _adviceIsolateKey = 'triage.advice.isolate';
+const _adviceBowlsKey = 'triage.advice.bowls';
+const _adviceHandsKey = 'triage.advice.hands';
+const _adviceVetKey = 'triage.advice.vet';
+const _adviceHerdKey = 'triage.advice.herd';
 
 const _herdSpecies = {
   Species.sheep,
@@ -145,8 +135,7 @@ const _herdSpecies = {
   Species.chicken,
 };
 
-const disclaimer =
-    'PawLink ne pose pas de diagnostic. Contactez toujours un vétérinaire.';
+const _disclaimerKey = 'triage.disclaimer';
 
 int _rank(Triage t) => switch (t) {
   Triage.stable => 0,
@@ -156,32 +145,24 @@ int _rank(Triage t) => switch (t) {
 
 Triage _raise(Triage t, Triage to) => _rank(to) > _rank(t) ? to : t;
 
-String _summary(Triage triage, String species, int n) {
+String _summary(AppStrings s, Triage triage, String species, int n) {
   final name = species.toLowerCase();
+  final params = {'name': name, 'count': n};
   return switch (triage) {
     Triage.urgent =>
-      n > 1
-          ? '$n animaux ($name) semblent en danger immédiat. Faire venir un '
-              'vétérinaire ou une équipe de secours est la priorité.'
-          : "L'animal ($name) semble en danger immédiat. Faire venir un "
-              'vétérinaire ou une équipe de secours est la priorité.',
+      s.fmt(n > 1 ? 'triage.summary.urgentOther' : 'triage.summary.urgentOne', params),
     Triage.monitoring =>
-      n > 1
-          ? '$n animaux ($name) ont besoin d\'attention rapidement, mais la '
-              'situation semble maîtrisée pour l\'instant.'
-          : "L'animal ($name) a besoin d'attention rapidement, mais la "
-              "situation semble maîtrisée pour l'instant.",
+      s.fmt(
+        n > 1 ? 'triage.summary.monitoringOther' : 'triage.summary.monitoringOne',
+        params,
+      ),
     Triage.stable =>
-      n > 1
-          ? '$n animaux ($name) semblent en sécurité. Prochaine étape : '
-              'nourriture et abri.'
-          : "L'animal ($name) semble en sécurité. Prochaine étape : nourriture "
-              'et abri.',
+      s.fmt(n > 1 ? 'triage.summary.stableOther' : 'triage.summary.stableOne', params),
   };
 }
 
 /// Runs the rules. Same input, same output: nothing random, nothing remote.
-AIAnalysis analyzeReport(TriageInput input) {
+AIAnalysis analyzeReport(AppStrings s, TriageInput input) {
   final text = input.description.toLowerCase();
   final tags = input.conditionTags;
   final answers = input.answers;
@@ -218,38 +199,38 @@ AIAnalysis analyzeReport(TriageInput input) {
 
   final observedSigns = [
     for (final tag in tags)
-      if (_signs[tag] != null) _signs[tag]!,
+      if (_signs[tag] != null) s[_signs[tag]!],
   ];
   if (answers[FollowUpId.conscious] == false) {
-    observedSigns.insert(0, _notConscious);
+    observedSigns.insert(0, s[_notConsciousKey]);
   }
   if (answers[FollowUpId.bleeding] == true) {
-    observedSigns.insert(0, _heavyBleeding);
+    observedSigns.insert(0, s[_heavyBleedingKey]);
   }
-  if (answers[FollowUpId.walk] == false) observedSigns.add(_cantWalk);
-  if (answers[FollowUpId.eating] == false) observedSigns.add(_notEating);
-  if (observedSigns.isEmpty) observedSigns.add(_healthy);
+  if (answers[FollowUpId.walk] == false) observedSigns.add(s[_cantWalkKey]);
+  if (answers[FollowUpId.eating] == false) observedSigns.add(s[_notEatingKey]);
+  if (observedSigns.isEmpty) observedSigns.add(s[_healthyKey]);
 
   final advice = <String>{
     if (tags.contains('fire') ||
         tags.contains('smoke') ||
         tags.contains('trapped'))
-      _adviceYourSafety,
-    if (tags.contains('burned')) ...[_adviceCool, _adviceNoOintment],
-    if (tags.contains('smoke') || tags.contains('breathing')) _adviceSmoke,
+      s[_adviceYourSafetyKey],
+    if (tags.contains('burned')) ...[s[_adviceCoolKey], s[_adviceNoOintmentKey]],
+    if (tags.contains('smoke') || tags.contains('breathing')) s[_adviceSmokeKey],
     if (tags.contains('bleeding') || answers[FollowUpId.bleeding] == true)
-      _advicePressure,
+      s[_advicePressureKey],
     if (tags.contains('dehydrated') ||
         tags.contains('heat') ||
         tags.contains('burned'))
-      _adviceWater,
-    if (tags.contains('young')) _adviceWarm,
-    if (input.count > 2 && _herdSpecies.contains(input.species)) _adviceHerd,
-    if (triage != Triage.stable) _adviceDistance,
+      s[_adviceWaterKey],
+    if (tags.contains('young')) s[_adviceWarmKey],
+    if (input.count > 2 && _herdSpecies.contains(input.species)) s[_adviceHerdKey],
+    if (triage != Triage.stable) s[_adviceDistanceKey],
   };
   // Five at most, but the last two always stay: no medication, see a vet. (The
   // web cut the list at five and could drop the vet.)
-  const closing = [_adviceNoFood, _adviceVet];
+  final closing = [s[_adviceNoFoodKey], s[_adviceVetKey]];
   final safetyAdvice = [...advice.take(5 - closing.length), ...closing];
 
   final help = <HelpType>{
@@ -299,16 +280,16 @@ AIAnalysis analyzeReport(TriageInput input) {
     triage: triage,
     // Rules give no confidence figure; the result screen does not show one.
     confidence: 0,
-    summary: _summary(triage, input.speciesName, input.count),
+    summary: _summary(s, triage, input.speciesName, input.count),
     observedSigns: observedSigns,
     safetyAdvice: safetyAdvice,
     possiblyContagious: contagious,
     contagionAdvice:
-        contagious ? const [_adviceIsolate, _adviceBowls, _adviceHands] : null,
+        contagious ? [s[_adviceIsolateKey], s[_adviceBowlsKey], s[_adviceHandsKey]] : null,
     recommendedHelp: help.toList(),
     forcedUrgentByRule: forcedUrgentByRule,
     followUps: followUps.isEmpty ? null : followUps,
-    disclaimer: disclaimer,
+    disclaimer: s[_disclaimerKey],
     model: 'rules',
   );
 }

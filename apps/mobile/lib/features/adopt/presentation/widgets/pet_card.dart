@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../data/adoption_models.dart';
 import '../adopt_format.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Photo with the heart on the top end corner and the age pill bottom start,
 /// then name + sex and one detail line.
@@ -77,7 +78,7 @@ class PetCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           child: Text(
-                            formatAge(pet.ageMonths),
+                            formatAge(context.s, pet.ageMonths),
                             style: textTheme.labelSmall!.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -107,7 +108,7 @@ class PetCard extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            petDetail(pet),
+            petDetail(context.s, pet),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.labelMedium!.copyWith(
@@ -169,8 +170,9 @@ class _FavoriteButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label:
-          selected ? 'Retirer $name des favoris' : 'Ajouter $name aux favoris',
+      label: selected
+          ? context.s.fmt('pet.favRemove', {'name': name})
+          : context.s.fmt('pet.favAdd', {'name': name}),
       child: ExcludeSemantics(
         child: Material(
           color: selected ? colors.favorite : colors.glassMedium,

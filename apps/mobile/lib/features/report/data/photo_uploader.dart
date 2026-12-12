@@ -5,6 +5,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_config.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_providers.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// A photo the API now holds, with the probe the trust pipeline needs.
 class UploadedPhoto {
@@ -19,9 +20,10 @@ class UploadedPhoto {
 /// The backend stores the bytes under `apps/Photos`, reads EXIF + dHash before
 /// writing, and answers the URL to put in `POST /cases`.
 class PhotoUploader {
-  PhotoUploader(this._client);
+  PhotoUploader(this._client, this._strings);
 
   final ApiClient _client;
+  final AppStrings _strings;
 
   Future<UploadedPhoto> upload(String path) async {
     final form = FormData.fromMap({
@@ -35,10 +37,10 @@ class PhotoUploader {
     final url = json['url'];
     final probeId = json['probeId'];
     if (url is! String || probeId is! String) {
-      throw const ApiException(
+      throw ApiException(
         status: 0,
         code: 'BAD_RESPONSE',
-        message: "Réponse d'envoi de photo invalide.",
+        message: _strings['error.photoBadResponse'],
       );
     }
     return UploadedPhoto(url: url, probeId: probeId);
@@ -48,5 +50,5 @@ class PhotoUploader {
 /// Null in demo mode: the report then keeps the local photo path, as before.
 final photoUploaderProvider = Provider<PhotoUploader?>((ref) {
   if (!ApiConfig.on(ApiFeature.uploads)) return null;
-  return PhotoUploader(ref.watch(apiClientProvider));
+  return PhotoUploader(ref.watch(apiClientProvider), ref.watch(appStringsProvider));
 });

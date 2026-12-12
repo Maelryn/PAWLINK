@@ -10,6 +10,8 @@ import '../../data/rating_summary.dart';
 import '../../data/service_models.dart';
 import '../service_format.dart';
 import 'service_stars.dart';
+import '../../../../core/i18n/app_strings.dart';
+import '../../../../core/i18n/demo_texts.dart';
 
 /// "Avis" block of the detail (web `/services/[id]`): average and star
 /// histogram, the viewer's own review form, then the written reviews with the
@@ -46,7 +48,7 @@ class ServiceReviewsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Avis', style: textTheme.headlineSmall),
+          Text(context.s['reviews.title'], style: textTheme.headlineSmall),
           if (summary != null) ...[
             const SizedBox(height: AppSpacing.lg),
             _Summary(summary: summary),
@@ -80,7 +82,7 @@ class ServiceReviewsSection extends StatelessWidget {
                           ),
                           child: Center(
                             child: Text(
-                              "Pas encore d'avis",
+                              context.s['reviews.none'],
                               style: textTheme.bodyMedium!.copyWith(
                                 color: colors.textSecondary,
                               ),
@@ -106,14 +108,14 @@ class ServiceReviewsSection extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'Impossible de charger les avis.',
+                        context.s['reviews.loadError'],
                         style: textTheme.bodyMedium!.copyWith(
                           color: colors.textSecondary,
                         ),
                       ),
                       TextButton(
                         onPressed: onRetry,
-                        child: const Text('Réessayer'),
+                        child: Text(context.s['common.retry']),
                       ),
                     ],
                   ),
@@ -154,7 +156,7 @@ class _Summary extends StatelessWidget {
             const SizedBox(height: 4),
             ServiceStars(value: summary.rating, size: 16),
             const SizedBox(height: 4),
-            Text(reviewCountLabel(summary.count), style: label),
+            Text(reviewCountLabel(context.s, summary.count), style: label),
           ],
         ),
         const SizedBox(width: AppSpacing.xl),
@@ -247,8 +249,8 @@ class _ReviewFormState extends State<_ReviewForm> {
           // avis…"), a calm generic line otherwise.
           _error =
               error is ApiException
-                  ? error.message
-                  : "Impossible de publier l'avis. Réessayez.";
+                  ? error.localized(context.s)
+                  : context.s['reviews.publishError'];
         });
       }
     }
@@ -270,7 +272,7 @@ class _ReviewFormState extends State<_ReviewForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              widget.existing == null ? 'Laisser un avis' : 'Votre avis',
+              widget.existing == null ? context.s['reviews.leave'] : context.s['reviews.yours'],
               style: textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -290,7 +292,7 @@ class _ReviewFormState extends State<_ReviewForm> {
               textCapitalization: TextCapitalization.sentences,
               style: textTheme.bodyLarge,
               decoration: InputDecoration(
-                hintText: "Comment s'est passée votre expérience ?",
+                hintText: context.s['reviews.hint'],
                 hintStyle: textTheme.bodyLarge!.copyWith(
                   color: colors.textMuted,
                 ),
@@ -318,7 +320,7 @@ class _ReviewFormState extends State<_ReviewForm> {
             const SizedBox(height: AppSpacing.md),
             PrimaryButton(
               key: const ValueKey('review-send'),
-              label: 'Publier',
+              label: context.s['reviews.publish'],
               onPressed: _rating > 0 && !_sending ? _send : null,
             ),
           ],
@@ -378,7 +380,7 @@ class _ReviewTile extends StatelessWidget {
                         style: textTheme.titleMedium,
                       ),
                       Text(
-                        timeAgo(review.createdAt),
+                        timeAgo(context.s, review.createdAt),
                         style: textTheme.labelMedium!.copyWith(
                           fontWeight: FontWeight.w400,
                           color: colors.textSecondary,
@@ -393,7 +395,7 @@ class _ReviewTile extends StatelessWidget {
             ),
             if (review.text.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(review.text, style: textTheme.bodyLarge),
+              Text(demoText(context.s, review.text), style: textTheme.bodyLarge),
             ],
             if (reply != null) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -410,13 +412,13 @@ class _ReviewTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Réponse de l'établissement",
+                          context.s['reviews.reply'],
                           style: textTheme.labelMedium!.copyWith(
                             color: colors.link,
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(reply, style: textTheme.bodyMedium),
+                        Text(demoText(context.s, reply), style: textTheme.bodyMedium),
                       ],
                     ),
                   ),

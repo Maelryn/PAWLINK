@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Pill-shaped search input (Make: 48px, radius 18, glass fill).
 class ServiceSearchField extends StatelessWidget {
@@ -41,7 +42,7 @@ class ServiceSearchField extends StatelessWidget {
               style: textTheme.bodyMedium!.copyWith(color: colors.textPrimary),
               cursorColor: colors.link,
               decoration: InputDecoration(
-                hintText: 'Rechercher un lieu, un service...',
+                hintText: context.s['services.searchHint'],
                 hintStyle: textTheme.bodyMedium!.copyWith(
                   color: colors.textMuted,
                 ),

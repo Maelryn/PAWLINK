@@ -17,8 +17,9 @@ import 'widgets/animal_step.dart';
 import 'widgets/location_step.dart';
 import 'widgets/photo_step.dart';
 import 'widgets/situation_step.dart';
+import '../../../core/i18n/app_strings.dart';
 
-const _stepLabels = ['Photo', 'Lieu', 'Animal', 'Situation'];
+const _stepLabels = ['report.step.photo', 'report.step.place', 'report.step.animal', 'report.step.situation'];
 
 /// The Signaler flow: four steps (photo, place, animal, situation), then the
 /// triage's quick questions if it has any, then the result. Opens above the
@@ -117,11 +118,11 @@ class _FormView extends ConsumerWidget {
 
     final String label;
     if (state.isLastStep) {
-      label = 'Envoyer le signalement';
+      label = context.s['report.send'];
     } else if (state.step == 0 && state.draft.photoPath == null) {
-      label = 'Continuer sans photo';
+      label = context.s['report.continueNoPhoto'];
     } else {
-      label = 'Continuer';
+      label = context.s['report.continue'];
     }
 
     return Column(
@@ -218,7 +219,7 @@ class _StepProgress extends StatelessWidget {
             for (var i = 0; i < _stepLabels.length; i++)
               _StepPill(
                 index: i,
-                label: _stepLabels[i],
+                label: context.s[_stepLabels[i]],
                 current: i == step,
                 done: i < step,
                 onTap: i < step ? () => onJump(i) : null,

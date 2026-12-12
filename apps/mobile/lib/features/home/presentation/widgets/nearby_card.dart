@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../data/home_repository.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// "Carte en direct" teaser: live dot, report count, last update, chevron.
 class NearbyCard extends StatelessWidget {
@@ -57,7 +58,7 @@ class NearbyCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'CARTE EN DIRECT',
+                        context.s['nearby.liveMap'],
                         style: AppTextStyles.micro().copyWith(
                           color: colors.link,
                         ),
@@ -65,14 +66,15 @@ class NearbyCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         count == 1
-                            ? '1 signalement près de vous'
-                            : '$count signalements près de vous',
+                            ? context.s['nearby.nearOne']
+                            : context.s.fmt('nearby.nearOther', {'count': count}),
                         style: textTheme.titleMedium,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Dernière mise à jour il y a '
-                        '${summary.updatedAgo.inMinutes} min',
+                        context.s.fmt('nearby.updated', {
+                          'minutes': summary.updatedAgo.inMinutes,
+                        }),
                         style: textTheme.labelMedium!.copyWith(
                           fontWeight: FontWeight.w400,
                           color: colors.textTertiary,

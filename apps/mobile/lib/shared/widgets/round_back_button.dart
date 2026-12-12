@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// Round glass back button at the top-start of a detail screen.
 class RoundBackButton extends StatelessWidget {
@@ -22,7 +23,7 @@ class RoundBackButton extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Semantics(
         button: true,
-        label: 'Retour',
+        label: context.s['common.back'],
         child: ExcludeSemantics(
           child: DecoratedBox(
             decoration: BoxDecoration(

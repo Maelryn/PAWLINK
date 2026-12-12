@@ -1,3 +1,4 @@
+import '../../../core/i18n/app_strings.dart';
 import '../../../core/map/algeria.dart';
 import '../../adopt/data/adoption_models.dart' show GeoPoint, UserLite;
 import '../../cases/data/case_models.dart';
@@ -7,6 +8,7 @@ import 'report_models.dart';
 Case buildReportCase({
   required ReportDraft draft,
   required String speciesName,
+  required AppStrings strings,
   required UserLite reporter,
   required AIAnalysis analysis,
   required Trust trust,
@@ -25,14 +27,14 @@ Case buildReportCase({
           : position.isDemo
           ? Algeria.demoAddress
           : null;
-  final tagText = draft.tags.map(tagLabel);
+  final tagText = draft.tags.map((id) => tagLabel(strings, id));
   final typedDescription = draft.description.trim();
 
   return Case(
     id: 'new-${now.millisecondsSinceEpoch}',
     title:
         '$speciesName — '
-        '${tagText.take(2).join(', ').ifEmpty('Signaler un animal')}',
+        '${tagText.take(2).join(', ').ifEmpty(strings['report.titleFallback'])}',
     species: species,
     category: categoryOf(species),
     count: draft.count > 1 ? draft.count : null,

@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../features/notifications/providers.dart';
 import 'gradient_text.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// Brand icon asset for the current theme.
 String brandIconAsset(BuildContext context) =>
@@ -91,7 +92,7 @@ class BrandHeader extends ConsumerWidget {
             const SizedBox(width: 8),
             Semantics(
               button: true,
-              label: 'Paramètres',
+              label: context.s['settings.title'],
               child: ExcludeSemantics(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -153,7 +154,9 @@ class _HeaderBell extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: count > 0 ? 'Notifications, $count non lues' : 'Notifications',
+      label: count > 0
+          ? context.s.fmt('brand.notificationsUnread', {'count': count})
+          : context.s['settings.notifications'],
       child: ExcludeSemantics(
         child: Stack(
           clipBehavior: Clip.none,

@@ -11,6 +11,7 @@ import '../../data/service_models.dart';
 import '../../providers.dart';
 import '../service_format.dart';
 import 'service_card.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Opens the appointment request form. Resolves to true once it was sent.
 Future<bool?> showServiceBookingSheet(BuildContext context, Service service) {
@@ -99,7 +100,7 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
       time.minute,
     );
     if (when.isBefore(DateTime.now())) {
-      setState(() => _error = 'Choisissez une date et une heure à venir.');
+      setState(() => _error = context.s['bookingSheet.futureError']);
       return;
     }
     setState(() {
@@ -121,7 +122,7 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
       if (mounted) {
         setState(() {
           _sending = false;
-          _error = "Impossible d'envoyer la demande. Réessayez.";
+          _error = context.s['adoptRequest.sendError'];
         });
       }
     }
@@ -210,7 +211,7 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Demande de rendez-vous',
+                        context.s['bookingSheet.title'],
                         style: textTheme.titleSmall!.copyWith(
                           color: colors.textSecondary,
                         ),
@@ -237,12 +238,12 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
                 Expanded(
                   child: _PickerField(
                     key: const ValueKey('booking-date'),
-                    label: 'Date',
+                    label: context.s['bookingSheet.date'],
                     icon: 'assets/icons/calendar.svg',
                     value:
                         date == null
                             ? null
-                            : formatBookingDay(bookingDateKey(date)),
+                            : formatBookingDay(context.s, bookingDateKey(date)),
                     onTap: _pickDate,
                   ),
                 ),
@@ -250,7 +251,7 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
                 Expanded(
                   child: _PickerField(
                     key: const ValueKey('booking-time'),
-                    label: 'Heure',
+                    label: context.s['bookingSheet.time'],
                     icon: 'assets/icons/clock.svg',
                     value: time == null ? null : formatClock(time),
                     onTap: _pickTime,
@@ -259,7 +260,7 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('Animal', style: textTheme.titleLarge),
+            Text(context.s['bookingSheet.animal'], style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               key: const ValueKey('booking-animal'),
@@ -268,17 +269,17 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.next,
               style: textTheme.bodyLarge,
-              decoration: _decoration(context, 'Luna, chienne de 2 ans'),
+              decoration: _decoration(context, context.s['bookingSheet.animalHint']),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('Motif', style: textTheme.titleLarge),
+            Text(context.s['bookingSheet.reason'], style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               key: const ValueKey('booking-reason'),
               controller: _reason,
               textCapitalization: TextCapitalization.sentences,
               style: textTheme.bodyLarge,
-              decoration: _decoration(context, 'Vaccin, contrôle, blessure…'),
+              decoration: _decoration(context, context.s['bookingSheet.reasonHint']),
             ),
             const SizedBox(height: AppSpacing.md),
             const _ConfirmRule(),
@@ -294,7 +295,7 @@ class _ServiceBookingSheetState extends ConsumerState<ServiceBookingSheet> {
             ],
             PrimaryButton(
               key: const ValueKey('booking-send'),
-              label: 'Envoyer la demande',
+              label: context.s['adoptRequest.send'],
               onPressed: _ready && !_sending ? _send : null,
             ),
           ],
@@ -414,8 +415,7 @@ class _ConfirmRule extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                "L'établissement confirme le créneau ou l'indique indisponible. "
-                "Aucun paiement n'est demandé.",
+                context.s['bookingSheet.rule'],
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),

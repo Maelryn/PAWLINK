@@ -2,6 +2,9 @@ import '../../../core/api/api_media.dart';
 import '../../adopt/data/adoption_models.dart' show GeoPoint, Species, UserLite;
 import '../../services/data/service_models.dart' show ServiceType;
 import 'case_models.dart';
+import '../../../core/i18n/app_strings.dart';
+import '../../../core/i18n/demo_texts.dart';
+import '../../../core/i18n/locale_provider.dart';
 
 /// Reads the API's `Case` JSON, field for field with
 /// `apps/backend/src/shared/types.ts`. Every enum is matched leniently: an
@@ -9,11 +12,17 @@ import 'case_models.dart';
 class CaseMapper {
   const CaseMapper._();
 
-  static Case fromJson(Map<String, dynamic> json) {
+  static Case fromJson(Map<String, dynamic> json, {AppStrings? strings}) {
     final now = DateTime.now();
+    final s = strings ?? stringsForLocale(AppLocale.fr);
+    final (title, description) = demoCaseText(
+      s,
+      _string(json['title']) ?? '',
+      _string(json['description']) ?? '',
+    );
     return Case(
       id: _string(json['id']) ?? '',
-      title: _string(json['title']) ?? '',
+      title: title,
       species: _enum(Species.values, json['species'], Species.other),
       category:
           _string(json['category']) == 'livestock'
@@ -24,7 +33,7 @@ class CaseMapper {
       triage: _enum(Triage.values, json['triage'], Triage.monitoring),
       location: _location(json['location']),
       photos: resolveMediaUrls(_strings(json['photos'])),
-      description: _string(json['description']) ?? '',
+      description: description,
       conditionTags: _strings(json['conditionTags']),
       reporter: _user(json['reporter']),
       ai: _mapOrNull(json['ai'], _analysis),

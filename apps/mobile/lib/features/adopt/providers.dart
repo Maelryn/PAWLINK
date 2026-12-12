@@ -7,12 +7,13 @@ import 'data/adoption_models.dart';
 import 'data/adoption_repository.dart';
 import 'data/api_adoption_repository.dart';
 import 'data/fake_adoption_repository.dart';
+import '../../core/i18n/app_strings.dart';
 
 final adoptionRepositoryProvider = Provider<AdoptionRepository>((ref) {
   if (ApiConfig.on(ApiFeature.adoptions)) {
     return ApiAdoptionRepository(ref.watch(apiClientProvider));
   }
-  return FakeAdoptionRepository.demo();
+  return FakeAdoptionRepository.demo(strings: ref.watch(appStringsProvider));
 });
 
 final adoptionListingsProvider = FutureProvider<List<AdoptionProfile>>(

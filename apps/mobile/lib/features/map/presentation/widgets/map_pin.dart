@@ -10,6 +10,7 @@ import '../../../cases/data/case_models.dart';
 import '../../../cases/providers.dart';
 import '../case_format.dart';
 import 'case_photo.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// A marker that remembers its case, so a tap and the cluster builder can
 /// read it back.
@@ -95,7 +96,7 @@ class CasePin extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: '${triageLabel(item.triage)} : ${item.title}',
+      label: '${triageLabel(context.s, item.triage)} : ${item.title}',
       child: ExcludeSemantics(
         child: AnimatedScale(
           scale: selected ? _selectedScale : 1,
@@ -132,7 +133,7 @@ class ClusterPin extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '${cases.length} signalements. Toucher pour zoomer.',
+      label: context.s.fmt(cases.length == 1 ? 'pin.clusterOne' : 'pin.clusterOther', {'count': cases.length}),
       child: ExcludeSemantics(
         child: SizedBox.fromSize(
           size: size,

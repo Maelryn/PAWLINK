@@ -4,17 +4,24 @@ import '../../../core/map/geo_bounds.dart';
 import '../../adopt/data/adoption_models.dart' show GeoPoint, Species, UserLite;
 import 'case_models.dart';
 import 'case_repository.dart';
+import '../../../core/i18n/app_strings.dart';
+import '../../../core/i18n/demo_texts.dart';
+import '../../../core/i18n/locale_provider.dart';
 
 /// In-memory cases around Algiers, Tizi Ouzou and Oran. Replace with the
 /// API-backed repository; the screens only know [CaseRepository].
 class FakeCaseRepository implements CaseRepository {
-  FakeCaseRepository({this.viewerId = 'me', List<Case> cases = const []})
-    : _cases = [...cases];
+  FakeCaseRepository({
+    this.viewerId = 'me',
+    AppStrings? strings,
+    List<Case> cases = const [],
+  }) : _strings = strings ?? stringsForLocale(AppLocale.fr),
+       _cases = [...cases];
 
   /// Fifteen cases, five of them close enough to another to form a cluster at
   /// city zoom. Triage is spread across urgent, monitoring and stable, and
   /// one case in Oran already has a helper on the way.
-  factory FakeCaseRepository.demo({String viewerId = 'me'}) {
+  factory FakeCaseRepository.demo({String viewerId = 'me', AppStrings? strings}) {
     final now = DateTime.now();
 
     Case make(
@@ -62,6 +69,7 @@ class FakeCaseRepository implements CaseRepository {
 
     return FakeCaseRepository(
       viewerId: viewerId,
+      strings: strings,
       cases: [
         // Tizi Ouzou (six)
         make(
@@ -344,11 +352,22 @@ class FakeCaseRepository implements CaseRepository {
   /// Id of the person using the app; auth is not wired yet.
   final String viewerId;
 
+  final AppStrings _strings;
+
   final List<Case> _cases;
+
+  /// Demo titles/descriptions translated for the active language; real user
+  /// content (written after the demo seed) has no entry and passes through.
+  Case _localized(Case c) {
+    final (title, description) = demoFakeCaseText(_strings, c.title, c.description);
+    return title == c.title && description == c.description
+        ? c
+        : c.copyWith(title: title, description: description);
+  }
   final _changes = StreamController<List<Case>>.broadcast();
 
   List<Case> _snapshot() {
-    final list = [..._cases]
+    final list = [for (final c in _cases) _localized(c)]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return List.unmodifiable(list);
   }
@@ -369,7 +388,7 @@ class FakeCaseRepository implements CaseRepository {
   Future<Case> addCase(Case newCase, {List<String> probeIds = const []}) async {
     _cases.add(newCase);
     _emit();
-    return newCase;
+    return _localized(newCase);
   }
 
   @override
@@ -383,7 +402,7 @@ class FakeCaseRepository implements CaseRepository {
     if (current.status == CaseStatus.resolved) {
       throw StateError('Case $caseId is already resolved');
     }
-    if (current.isHelpedBy(viewerId)) return current;
+    if (current.isHelpedBy(viewerId)) return _localized(current);
 
     final now = DateTime.now();
     final updated = current.copyWith(
@@ -391,7 +410,7 @@ class FakeCaseRepository implements CaseRepository {
       helpers: [
         ...current.helpers,
         CaseHelper(
-          user: UserLite(id: viewerId, name: 'Moi'),
+          user: UserLite(id: viewerId, name: _strings['report.me']),
           helpType: helpType,
         ),
       ],
@@ -399,6 +418,6 @@ class FakeCaseRepository implements CaseRepository {
     );
     _cases[index] = updated;
     _emit();
-    return updated;
+    return _localized(updated);
   }
 }

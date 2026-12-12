@@ -6,18 +6,19 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/illustration.dart';
 import '../../data/service_models.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Look of each service type: label under the name, tone and illustration of
 /// the visual (Make: vet blue, shelter lilac, transport peach, training mint,
 /// shop pink).
 extension ServiceTypeStyle on ServiceType {
-  String get label => switch (this) {
-    ServiceType.vet => 'Vétérinaires',
-    ServiceType.shelter => 'Refuges',
-    ServiceType.transport => 'Transport',
-    ServiceType.boarding => 'Pension',
-    ServiceType.training => 'Éducation',
-    ServiceType.store => 'Animaleries',
+  String labelFor(AppStrings s) => switch (this) {
+    ServiceType.vet => s['service.type.vet'],
+    ServiceType.shelter => s['service.type.shelter'],
+    ServiceType.transport => s['service.type.transport'],
+    ServiceType.boarding => s['service.type.boarding'],
+    ServiceType.training => s['service.type.training'],
+    ServiceType.store => s['service.type.store'],
   };
 
   AppTone get tone => switch (this) {
@@ -63,7 +64,7 @@ class ServiceCard extends StatelessWidget {
 
     return Semantics(
       button: onTap != null,
-      label: '${service.name}, ${service.type.label}, ${service.city}',
+      label: '${service.name}, ${service.type.labelFor(context.s)}, ${service.city}',
       child: ExcludeSemantics(
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -102,7 +103,7 @@ class ServiceCard extends StatelessWidget {
                               top: 6,
                               start: 6,
                               child: _Badge(
-                                label: 'Mis en avant',
+                                label: context.s['serviceDetail.featured'],
                                 color: colors.glassStrong,
                                 textStyle: AppTextStyles.micro(
                                   arabic: arabic,
@@ -122,7 +123,7 @@ class ServiceCard extends StatelessWidget {
                               bottom: 6,
                               start: 6,
                               child: _Badge(
-                                label: 'Ouvert',
+                                label: context.s['common.open'],
                                 color: colors.success,
                                 textStyle: AppTextStyles.micro(
                                   arabic: arabic,
@@ -176,7 +177,7 @@ class ServiceCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            service.type.label,
+                            service.type.labelFor(context.s),
                             style: AppTextStyles.micro(arabic: arabic).copyWith(
                               letterSpacing: 0,
                               fontWeight: FontWeight.w700,

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../data/adoption_models.dart';
 import '../adopt_format.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Floating glass bar at the bottom of the detail. What it offers depends on
 /// the viewer's request (web: `AdoptionProfilePage` action bar):
@@ -132,7 +133,7 @@ class _Ask extends StatelessWidget {
           flex: 2,
           child: PrimaryButton(
             key: const ValueKey('adopt-cta'),
-            label: "Je veux l'adopter",
+            label: context.s['adopt.cta'],
             icon: 'assets/icons/heart.svg',
             onPressed: onRequest,
           ),
@@ -154,11 +155,10 @@ class _OnHold extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Adoption en cours', style: textTheme.titleLarge),
+        Text(context.s['adopt.inProgress'], style: textTheme.titleLarge),
         const SizedBox(height: 3),
         Text(
-          "Le propriétaire a accepté une demande. Si ça ne se fait pas, "
-          "l'animal sera de nouveau disponible.",
+          context.s['adopt.inProgressBody'],
           style: textTheme.bodyMedium!.copyWith(color: colors.textSecondary),
         ),
       ],
@@ -201,7 +201,7 @@ class _MyRequest extends StatelessWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
               child: Text(
-                'Votre demande',
+                context.s['adopt.yourRequest'],
                 style: textTheme.bodyMedium!.copyWith(
                   color: colors.textSecondary,
                 ),
@@ -209,7 +209,7 @@ class _MyRequest extends StatelessWidget {
             ),
             Flexible(
               child: Text(
-                requestStatusLabel(status),
+                requestStatusLabel(context.s, status),
                 key: const ValueKey('adopt-request-status'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -236,7 +236,7 @@ class _MyRequest extends StatelessWidget {
               Expanded(
                 child: PrimaryButton(
                   key: const ValueKey('adopt-call'),
-                  label: 'Appeler',
+                  label: context.s['common.call'],
                   icon: 'assets/icons/phone.svg',
                   onPressed: () => bar.onCall(phone),
                 ),
@@ -245,7 +245,7 @@ class _MyRequest extends StatelessWidget {
               Expanded(
                 child: _TintedButton(
                   key: const ValueKey('adopt-whatsapp'),
-                  label: 'WhatsApp',
+                  label: context.s['common.whatsapp'],
                   icon: 'assets/icons/message-circle.svg',
                   onPressed: () => bar.onWhatsapp(phone),
                 ),
@@ -344,7 +344,7 @@ class _CancelButtonState extends State<_CancelButton> {
         }
       },
       child: Text(
-        _armed ? "Confirmer l'annulation" : 'Annuler ma demande',
+        _armed ? context.s['adopt.cancelTitle'] : context.s['adopt.cancelMine'],
         style: Theme.of(context).textTheme.titleSmall!.copyWith(
           color: _armed ? colors.urgent : colors.textSecondary,
         ),

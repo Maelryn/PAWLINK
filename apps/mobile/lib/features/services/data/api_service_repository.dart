@@ -64,7 +64,7 @@ class ApiServiceRepository implements ServiceRepository {
         throw const ApiException(
           status: 409,
           code: 'REVIEW_EXISTS',
-          message: 'Vous avez déjà laissé un avis sur ce lieu.',
+          message: 'REVIEW_EXISTS',
         );
       }
       rethrow;

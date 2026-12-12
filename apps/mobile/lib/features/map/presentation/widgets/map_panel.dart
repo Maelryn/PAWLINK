@@ -10,6 +10,7 @@ import '../../../cases/data/case_models.dart';
 import '../../../cases/providers.dart';
 import '../case_format.dart';
 import 'case_photo.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// The glass panel under the search: emergency mode, status tabs and
 /// the latest reports. While a case is selected it folds down to the tabs,
@@ -170,7 +171,7 @@ class _MapSearchFieldState extends ConsumerState<MapSearchField> {
               style: textTheme.bodyMedium!.copyWith(color: colors.textPrimary),
               cursorColor: colors.link,
               decoration: InputDecoration(
-                hintText: 'Rechercher un lieu, un cas...',
+                hintText: context.s['map.searchHint'],
                 hintStyle: textTheme.bodyMedium!.copyWith(
                   color: colors.textMuted,
                 ),
@@ -204,10 +205,14 @@ class _EmergencyRow extends ConsumerWidget {
     final summary = ref.watch(emergencySummaryProvider);
 
     final subtitle = switch (summary) {
-      null => 'Aucun cas urgent',
-      EmergencySummary(:final wilaya, :final urgentCount) =>
-        '${wilaya == null ? '' : '$wilaya · '}'
-            '$urgentCount urgent${urgentCount > 1 ? 's' : ''}',
+      null => context.s['map.noUrgent'],
+      EmergencySummary(:final wilaya, :final urgentCount) => context.s.fmt(
+        urgentCount == 1 ? 'map.urgentCountOne' : 'map.urgentCountOther',
+        {
+          'prefix': wilaya == null ? '' : '$wilaya · ',
+          'count': urgentCount,
+        },
+      ),
     };
 
     void toggle(bool value) => ref
@@ -235,7 +240,7 @@ class _EmergencyRow extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mode urgence',
+                  context.s['map.emergencyMode'],
                   style: textTheme.titleSmall!.copyWith(color: colors.urgent),
                 ),
                 const SizedBox(height: 2),
@@ -280,7 +285,7 @@ class _Toggle extends StatelessWidget {
 
     return Semantics(
       toggled: value,
-      label: 'Mode urgence',
+      label: context.s['map.emergencyMode'],
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -359,10 +364,10 @@ class _StatusTab extends StatelessWidget {
   static const double _height = 34;
   static const double _dot = 7;
 
-  String get _label => switch (filter) {
-    MapStatusFilter.all => 'Tous',
-    MapStatusFilter.urgent => triageLabel(Triage.urgent),
-    MapStatusFilter.monitoring => triageLabel(Triage.monitoring),
+  String _labelFor(AppStrings s) => switch (filter) {
+    MapStatusFilter.all => s['map.filterAll'],
+    MapStatusFilter.urgent => triageLabel(s, Triage.urgent),
+    MapStatusFilter.monitoring => triageLabel(s, Triage.monitoring),
   };
 
   Color? _dotColor(AppColors colors) => switch (filter) {
@@ -379,7 +384,7 @@ class _StatusTab extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: _label,
+      label: _labelFor(context.s),
       child: ExcludeSemantics(
         child: Material(
           color: active ? colors.inverse : colors.surface,
@@ -406,7 +411,7 @@ class _StatusTab extends StatelessWidget {
                       const SizedBox(width: 5),
                     ],
                     Text(
-                      _label,
+                      _labelFor(context.s),
                       maxLines: 1,
                       style: Theme.of(context).textTheme.labelSmall!.copyWith(
                         fontWeight: FontWeight.w400,
@@ -454,7 +459,7 @@ class _ReportList extends ConsumerWidget {
         Semantics(
           button: true,
           expanded: open,
-          label: 'Derniers signalements',
+          label: context.s['map.latestReports'],
           child: ExcludeSemantics(
             child: InkWell(
               key: const ValueKey('map-list-toggle'),
@@ -465,13 +470,13 @@ class _ReportList extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Derniers signalements',
+                        context.s['map.latestReports'],
                         style: textTheme.titleLarge,
                       ),
                     ),
                     if (cases.value != null)
                       Text(
-                        '${cases.value!.length} cas',
+                        context.s.fmt(cases.value!.length == 1 ? 'map.casesOne' : 'map.casesOther', {'count': cases.value!.length}),
                         style: textTheme.labelSmall!.copyWith(
                           fontWeight: FontWeight.w400,
                           color: colors.textSecondary,
@@ -508,7 +513,7 @@ class _ReportList extends ConsumerWidget {
                             vertical: AppSpacing.lg,
                           ),
                           child: Text(
-                            'Aucun signalement trouvé.',
+                            context.s['map.noReports'],
                             textAlign: TextAlign.center,
                             style: textTheme.bodySmall!.copyWith(
                               color: colors.textSecondary,
@@ -534,7 +539,7 @@ class _ReportList extends ConsumerWidget {
                 (error, stack) => Padding(
                   padding: const EdgeInsetsDirectional.symmetric(vertical: 16),
                   child: Text(
-                    'Impossible de charger les signalements.',
+                    context.s['map.loadReportsError'],
                     textAlign: TextAlign.center,
                     style: textTheme.bodySmall!.copyWith(
                       color: colors.textSecondary,
@@ -590,7 +595,7 @@ class _ReportRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '● ${triageLabel(item.triage)}',
+                      '● ${triageLabel(context.s, item.triage)}',
                       style: textTheme.labelSmall!.copyWith(
                         fontWeight: FontWeight.w800,
                         color: color,
@@ -605,7 +610,7 @@ class _ReportRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      caseSubtitle(item),
+                      caseSubtitle(context.s, item),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.labelSmall!.copyWith(

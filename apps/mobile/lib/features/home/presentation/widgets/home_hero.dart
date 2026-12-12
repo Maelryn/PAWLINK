@@ -9,6 +9,7 @@ import '../../../../shared/widgets/gradient_text.dart';
 import '../../../../shared/widgets/illustration.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/brand_header.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Hero: the dog and cat flanking the brand badge, tagline, title with the
 /// brand gradient on its second line, subtitle and the report button.
@@ -106,7 +107,7 @@ class HomeHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  "Pour les animaux d'Algérie",
+                  context.s['hero.forAnimals'],
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelMedium!.copyWith(
                     color: colors.textSecondary,
@@ -114,13 +115,13 @@ class HomeHero extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  "Vous l'avez vu.",
+                  context.s['hero.youSawIt'],
                   textAlign: TextAlign.center,
                   style: titleStyle,
                 ),
                 const SizedBox(height: 5),
                 GradientText(
-                  "On s'en occupe.",
+                  context.s['hero.weHandleIt'],
                   textAlign: TextAlign.center,
                   gradient: colors.brandGradient,
                   style: titleStyle,
@@ -129,8 +130,7 @@ class HomeHero extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 315),
                   child: Text(
-                    'Signalez un animal en détresse. La communauté se '
-                    'mobilise autour de vous.',
+                    context.s['hero.subtitle'],
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge!.copyWith(
                       color: colors.textSecondary,
@@ -139,7 +139,7 @@ class HomeHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 PrimaryButton(
-                  label: 'Signaler un animal',
+                  label: context.s['hero.reportCta'],
                   icon: 'assets/icons/camera.svg',
                   onPressed: onReport,
                 ),

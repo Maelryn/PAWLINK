@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// "Près de moi": display-only until geolocation is wired.
 class LocationPill extends StatelessWidget {
@@ -37,7 +38,7 @@ class LocationPill extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Text(
-                'Près de moi',
+                context.s['common.nearMe'],
                 style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   fontWeight: FontWeight.w700,
                   color: colors.link,

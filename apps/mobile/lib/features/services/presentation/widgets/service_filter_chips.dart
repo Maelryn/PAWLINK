@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../providers.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Horizontal row of round filter chips: Tous, Vétérinaires, Refuges,
 /// Transport, Éducation, Animaleries.
@@ -56,13 +57,13 @@ class _RoundFilter extends StatelessWidget {
   static const double _imageSize = 36;
   static const double _iconSize = 20;
 
-  String get _label => switch (filter) {
-    ServiceFilter.all => 'Tous',
-    ServiceFilter.vet => 'Vétérinaires',
-    ServiceFilter.shelter => 'Refuges',
-    ServiceFilter.transport => 'Transport',
-    ServiceFilter.education => 'Éducation',
-    ServiceFilter.store => 'Animaleries',
+  String _labelFor(AppStrings s) => switch (filter) {
+    ServiceFilter.all => s['adopt.filterAll'],
+    ServiceFilter.vet => s['service.type.vet'],
+    ServiceFilter.shelter => s['service.type.shelter'],
+    ServiceFilter.transport => s['service.type.transport'],
+    ServiceFilter.education => s['service.type.training'],
+    ServiceFilter.store => s['service.type.store'],
   };
 
   String? get _illustration => switch (filter) {
@@ -83,7 +84,7 @@ class _RoundFilter extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: _label,
+      label: _labelFor(context.s),
       child: ExcludeSemantics(
         child: InkResponse(
           onTap: onTap,
@@ -135,7 +136,7 @@ class _RoundFilter extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(
-                _label,
+                _labelFor(context.s),
                 style: textTheme.labelSmall!.copyWith(
                   fontWeight: active ? FontWeight.w800 : FontWeight.w400,
                   color: active ? colors.link : colors.textSecondary,

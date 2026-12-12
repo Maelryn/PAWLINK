@@ -13,6 +13,7 @@ import '../providers.dart';
 import 'widgets/service_card.dart';
 import 'widgets/service_filter_chips.dart';
 import 'widgets/service_search_field.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// Services tab: title, search, filter chips and the list of places.
 class ServicesScreen extends ConsumerWidget {
@@ -136,10 +137,10 @@ class _TitleRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Services', style: textTheme.headlineLarge),
+                Text(context.s['nav.services'], style: textTheme.headlineLarge),
                 const SizedBox(height: 7),
                 Text(
-                  "De l'aide qualifiée près de vous.",
+                  context.s['services.subtitle'],
                   style: textTheme.bodyMedium!.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -171,7 +172,7 @@ class _ListHeading extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Près de vous', style: textTheme.headlineSmall),
+          Text(context.s['services.nearYou'], style: textTheme.headlineSmall),
           if (count != null)
             Text(
               '$count',
@@ -201,13 +202,13 @@ class _EmptyState extends StatelessWidget {
           const Illustration('assets/illustrations/stethoscope.png', size: 70),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Aucun service trouvé',
+            context.s['services.emptyTitle'],
             textAlign: TextAlign.center,
             style: textTheme.headlineMedium,
           ),
           const SizedBox(height: 4),
           Text(
-            'Essayez une autre recherche ou une autre catégorie.',
+            context.s['services.emptyBody'],
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium!.copyWith(color: colors.textSecondary),
           ),
@@ -231,12 +232,12 @@ class _LoadError extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'Impossible de charger les services.',
+            context.s['common.loadServicesError'],
             style: Theme.of(
               context,
             ).textTheme.bodyMedium!.copyWith(color: colors.textSecondary),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+          TextButton(onPressed: onRetry, child: Text(context.s['common.retry'])),
         ],
       ),
     );

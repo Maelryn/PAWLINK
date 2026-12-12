@@ -9,6 +9,7 @@ import '../../../core/map/geo_bounds.dart';
 import 'case_mapper.dart';
 import 'case_models.dart';
 import 'case_repository.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// The live cases, read from `apps/backend`.
 ///
@@ -17,10 +18,12 @@ import 'case_repository.dart';
 class ApiCaseRepository implements CaseRepository {
   ApiCaseRepository(
     this._client, {
+    required AppStrings strings,
     this.pollInterval = const Duration(seconds: 20),
-  });
+  }) : _strings = strings;
 
   final ApiClient _client;
+  final AppStrings _strings;
   final Duration pollInterval;
 
   /// The API caps a page at 500; one page is enough for the map.
@@ -39,7 +42,7 @@ class ApiCaseRepository implements CaseRepository {
               'pageSize': pageSize,
             },
           ),
-          CaseMapper.fromJson,
+          (json) => CaseMapper.fromJson(json, strings: _strings),
         );
         last = page.items;
       } on ApiException catch (error) {
@@ -57,11 +60,10 @@ class ApiCaseRepository implements CaseRepository {
     if (localPhotos.isNotEmpty) {
       // The API only stores absolute URLs: a local file must go through
       // POST /uploads/probe + Cloudinary first (not wired yet).
-      throw const ApiException(
+      throw ApiException(
         status: 400,
         code: 'PHOTO_UPLOAD_REQUIRED',
-        message:
-            'Les photos doivent être envoyées au serveur avant le signalement.',
+        message: _strings['error.code.PHOTO_UPLOAD_REQUIRED'],
       );
     }
 
@@ -72,7 +74,7 @@ class ApiCaseRepository implements CaseRepository {
         if (probeIds.isNotEmpty) 'probeIds': probeIds,
       },
     );
-    return CaseMapper.fromJson(json);
+    return CaseMapper.fromJson(json, strings: _strings);
   }
 
   @override
@@ -84,18 +86,19 @@ class ApiCaseRepository implements CaseRepository {
       '/cases/$caseId/help',
       body: {'helpType': helpType.name},
     );
-    return CaseMapper.fromJson(json);
+    return CaseMapper.fromJson(json, strings: _strings);
   }
 
   /// The wire shape of `POST /cases` (`CreateCaseDto`). The server recomputes
   /// `ai`, `trust`, `moderation` and the timestamps; sending them would be
   /// stripped by the whitelist pipe.
-  static Map<String, dynamic> _createBody(Case c) => {
+  Map<String, dynamic> _createBody(Case c) => {
     'title': c.title,
     'species': c.species.name,
     'category': c.category.name,
     'count': c.count,
     'triage': c.triage.name,
+    'lang': _strings.locale.code,
     'location': {
       'lat': c.location.lat,
       'lng': c.location.lng,

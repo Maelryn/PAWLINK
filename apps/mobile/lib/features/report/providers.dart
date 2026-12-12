@@ -16,6 +16,7 @@ import 'data/report_case_builder.dart';
 import 'data/report_models.dart';
 import 'data/report_trust.dart';
 import 'data/triage_rules.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// How the flow reads the phone's position. A provider so tests can replace
 /// the platform call.
@@ -156,11 +157,9 @@ class ReportController extends Notifier<ReportState> {
     } catch (_) {
       if (!ref.mounted) return;
       state = state.copyWith(
-        photoError:
-            source == ImageSource.camera
-                ? "Impossible d'ouvrir l'appareil photo. Vérifiez l'autorisation "
-                    'de la caméra.'
-                : "Impossible d'ouvrir la galerie.",
+        photoError: ref.read(appStringsProvider)[source == ImageSource.camera
+            ? 'report.errorCamera'
+            : 'report.errorGallery'],
       );
     }
   }
@@ -226,7 +225,7 @@ class ReportController extends Notifier<ReportState> {
   TriageInput _triageInput([Map<FollowUpId, bool> answers = const {}]) =>
       TriageInput(
         species: _draft.species!,
-        speciesName: speciesLabel(_draft.species!),
+        speciesName: speciesLabel(ref.read(appStringsProvider), _draft.species!),
         count: _draft.count,
         description: _draft.description,
         conditionTags: _draft.tags,
@@ -241,20 +240,18 @@ class ReportController extends Notifier<ReportState> {
 
     if (!Algeria.contains(LatLng(position.lat, position.lng))) {
       state = state.copyWith(
-        submitError: "Ce lieu est en dehors de l'Algérie.",
+        submitError: ref.read(appStringsProvider)['report.errorOutside'],
       );
       return;
     }
     if (_recentReports() >= maxReportsPerHour) {
       state = state.copyWith(
-        submitError:
-            'Trop de signalements dans la dernière heure. Réessayez plus '
-            'tard.',
+        submitError: ref.read(appStringsProvider)['report.errorRateLimit'],
       );
       return;
     }
 
-    final analysis = analyzeReport(_triageInput());
+    final analysis = analyzeReport(ref.read(appStringsProvider), _triageInput());
     final questions = analysis.followUps;
     if (questions != null && questions.isNotEmpty) {
       state = state.copyWith(
@@ -284,7 +281,7 @@ class ReportController extends Notifier<ReportState> {
       return;
     }
     state = state.copyWith(answers: answers);
-    await _publish(analyzeReport(_triageInput(answers)), answers);
+    await _publish(analyzeReport(ref.read(appStringsProvider), _triageInput(answers)), answers);
   }
 
   Future<void> _publish(
@@ -317,7 +314,7 @@ class ReportController extends Notifier<ReportState> {
         state = state.copyWith(
           phase: ReportPhase.form,
           submitting: false,
-          submitError: error.message,
+          submitError: error.localized(ref.read(appStringsProvider)),
         );
         return;
       }
@@ -326,10 +323,11 @@ class ReportController extends Notifier<ReportState> {
     final auth = ref.read(authControllerProvider).user;
     final newCase = buildReportCase(
       draft: _draft,
-      speciesName: speciesLabel(_draft.species!),
+      speciesName: speciesLabel(ref.read(appStringsProvider), _draft.species!),
+      strings: ref.read(appStringsProvider),
       reporter: UserLite(
         id: auth?.id ?? ref.read(currentUserIdProvider),
-        name: auth?.name ?? 'Moi',
+        name: auth?.name ?? ref.read(appStringsProvider)['report.me'],
       ),
       analysis: analysis,
       trust: trust,
@@ -350,7 +348,7 @@ class ReportController extends Notifier<ReportState> {
       state = state.copyWith(
         phase: ReportPhase.form,
         submitting: false,
-        submitError: "Impossible d'envoyer le signalement. Réessayez.",
+        submitError: ref.read(appStringsProvider)['report.sendError'],
       );
     }
   }

@@ -22,6 +22,8 @@ import 'widgets/service_booking_card.dart';
 import 'widgets/service_booking_sheet.dart';
 import 'widgets/service_card.dart';
 import 'widgets/service_reviews_section.dart';
+import '../../../core/i18n/app_strings.dart';
+import '../../../core/i18n/demo_texts.dart';
 
 /// Place detail: who it is, how to reach it, the appointment request (Pro
 /// places only) and the reviews. Behavior follows the web `/services/[id]`;
@@ -41,16 +43,16 @@ class ServiceDetailScreen extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error:
               (error, stack) => _Message(
-                title: 'Impossible de charger ce lieu.',
-                actionLabel: 'Réessayer',
+                title: context.s['serviceDetail.loadError'],
+                actionLabel: context.s['common.retry'],
                 onAction: () => ref.invalidate(serviceProvider(id)),
               ),
           data:
               (service) =>
                   service == null
                       ? _Message(
-                        title: "Ce lieu n'existe pas.",
-                        actionLabel: 'Retour',
+                        title: context.s['serviceDetail.notFound'],
+                        actionLabel: context.s['common.back'],
                         onAction: () => context.pop(),
                       )
                       : _Detail(service: service),
@@ -104,7 +106,7 @@ class _Detail extends ConsumerWidget {
                 onCancel: () async {
                   if (booking == null) return;
                   await actions.cancelBooking(booking);
-                  if (context.mounted) _toast(context, 'Rendez-vous annulé');
+                  if (context.mounted) _toast(context, context.s['booking.status.cancelled']);
                 },
               ),
               const SizedBox(height: _sectionGap),
@@ -120,7 +122,7 @@ class _Detail extends ConsumerWidget {
                     text: text,
                   );
                   if (context.mounted) {
-                    _toast(context, 'Merci pour votre avis !');
+                    _toast(context, context.s['toast.reviewThanks']);
                   }
                 },
                 onRetry:
@@ -136,7 +138,7 @@ class _Detail extends ConsumerWidget {
   Future<void> _request(BuildContext context) async {
     final sent = await showServiceBookingSheet(context, service);
     if (sent == true && context.mounted) {
-      _toast(context, "Demande envoyée. L'établissement va confirmer.");
+      _toast(context, context.s['toast.bookingSent']);
     }
   }
 
@@ -191,7 +193,7 @@ class _Visual extends StatelessWidget {
                     vertical: 5,
                   ),
                   child: Text(
-                    'Mis en avant',
+                    context.s['serviceDetail.featured'],
                     style: AppTextStyles.micro(
                       arabic: arabic,
                     ).copyWith(letterSpacing: 0, color: colors.link),
@@ -231,7 +233,7 @@ class _Header extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            service.type.label.toUpperCase(),
+            service.type.labelFor(context.s).toUpperCase(),
             style: AppTextStyles.micro(
               arabic: arabic,
             ).copyWith(color: colors.link),
@@ -252,7 +254,7 @@ class _Header extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsetsDirectional.only(top: 5),
                   child: Semantics(
-                    label: 'Vérifié',
+                    label: context.s['serviceDetail.verified'],
                     child: SvgPicture.asset(
                       'assets/icons/badge-check.svg',
                       width: _badgeSize,
@@ -277,7 +279,7 @@ class _Header extends StatelessWidget {
                       count == 0
                           ? ' —'
                           : ' ${rating.toStringAsFixed(1)}'
-                              ' (${reviewCountLabel(count)})',
+                              ' (${reviewCountLabel(context.s, count)})',
                 ),
                 if (service.city.isNotEmpty)
                   TextSpan(text: ' · ${service.city}'),
@@ -308,7 +310,7 @@ class _ContactButtons extends StatelessWidget {
           Expanded(
             child: PrimaryButton(
               key: const ValueKey('service-call'),
-              label: 'Appeler',
+              label: context.s['common.call'],
               icon: 'assets/icons/phone.svg',
               onPressed:
                   () => _open(
@@ -324,7 +326,7 @@ class _ContactButtons extends StatelessWidget {
         Expanded(
           child: TintedButton(
             key: const ValueKey('service-directions'),
-            label: 'Itinéraire',
+            label: context.s['serviceDetail.directions'],
             icon: 'assets/icons/navigation.svg',
             onPressed:
                 () => _open(
@@ -355,8 +357,10 @@ class _AboutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final description = service.description;
-    final hours = service.hours;
+    final description = service.description == null
+        ? null
+        : demoText(context.s, service.description!);
+    final hours = service.hours == null ? null : demoText(context.s, service.hours!);
     final open = service.openNow;
 
     return GlassCard(
@@ -364,7 +368,7 @@ class _AboutCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (description != null || service.tags.isNotEmpty) ...[
-            const SectionEyebrow('À propos'),
+            SectionEyebrow(context.s['settings.about']),
             const SizedBox(height: AppSpacing.sm),
             if (description != null)
               Text(description, style: textTheme.bodyLarge),
@@ -386,7 +390,7 @@ class _AboutCard extends StatelessWidget {
                           vertical: 6,
                         ),
                         child: Text(
-                          tag,
+                          demoText(context.s, tag),
                           style: textTheme.titleSmall!.copyWith(
                             color: colors.link,
                           ),
@@ -400,7 +404,7 @@ class _AboutCard extends StatelessWidget {
           if (hours != null) ...[
             if (description != null || service.tags.isNotEmpty)
               const SizedBox(height: AppSpacing.lg),
-            const SectionEyebrow('Horaires'),
+            SectionEyebrow(context.s['serviceDetail.hours']),
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
@@ -421,7 +425,7 @@ class _AboutCard extends StatelessWidget {
                         TextSpan(text: hours),
                         if (open != null)
                           TextSpan(
-                            text: open ? ' · Ouvert' : ' · Fermé',
+                            text: open ? ' · ${context.s['common.open']}' : ' · ${context.s['common.closed']}',
                             style: TextStyle(
                               color: open ? colors.success : colors.urgent,
                             ),

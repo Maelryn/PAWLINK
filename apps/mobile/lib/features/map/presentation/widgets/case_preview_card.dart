@@ -10,6 +10,7 @@ import '../../../../shared/widgets/round_close_button.dart';
 import '../../../cases/data/case_models.dart';
 import '../case_format.dart';
 import 'case_photo.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Bottom card of a tapped pin. Styled after the report rows of the panel
 /// (photo, triage label, title, place and time), with the description and the
@@ -47,9 +48,7 @@ class _CasePreviewCardState extends State<CasePreviewCard> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Impossible d'envoyer votre aide pour le moment."),
-          ),
+          SnackBar(content: Text(context.s['case.helpError'])),
         );
       }
     } finally {
@@ -116,8 +115,10 @@ class _CasePreviewCardState extends State<CasePreviewCard> {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     others.length == 1
-                        ? '1 personne aide déjà sur ce cas'
-                        : '${others.length} personnes aident déjà sur ce cas',
+                        ? context.s['case.helpersOne']
+                        : context.s.fmt('case.helpersOther', {
+                            'count': others.length,
+                          }),
                     style: textTheme.labelMedium!.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -129,7 +130,7 @@ class _CasePreviewCardState extends State<CasePreviewCard> {
                 else
                   PrimaryButton(
                     key: const ValueKey('map-help'),
-                    label: 'Je peux aider',
+                    label: context.s['case.helpCta'],
                     onPressed: _sending ? null : _help,
                   ),
               ],
@@ -156,7 +157,7 @@ class _Summary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '● ${triageLabel(item.triage)}',
+          '● ${triageLabel(context.s, item.triage)}',
           style: textTheme.labelSmall!.copyWith(
             fontWeight: FontWeight.w800,
             color: triageColor(colors, item.triage),
@@ -171,7 +172,7 @@ class _Summary extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          caseSubtitle(item),
+          caseSubtitle(context.s, item),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: textTheme.labelSmall!.copyWith(
@@ -182,8 +183,8 @@ class _Summary extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           count == null || count < 2
-              ? speciesLabel(item.species)
-              : '${speciesLabel(item.species)} · $count',
+              ? speciesLabel(context.s, item.species)
+              : '${speciesLabel(context.s, item.species)} · $count',
           style: textTheme.labelSmall!.copyWith(color: colors.link),
         ),
       ],
@@ -204,7 +205,7 @@ class _HelpingBadge extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Vous aidez sur ce cas',
+      label: context.s['case.youHelp'],
       child: ExcludeSemantics(
         child: Container(
           key: const ValueKey('map-helping'),
@@ -225,7 +226,7 @@ class _HelpingBadge extends StatelessWidget {
               ),
               const SizedBox(width: 9),
               Text(
-                'Vous aidez sur ce cas',
+                context.s['case.youHelp'],
                 style: Theme.of(
                   context,
                 ).textTheme.labelLarge!.copyWith(color: colors.textPrimary),

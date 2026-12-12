@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import 'pet_card.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Swipeable photos of one animal (at most three, see `maxAdoptionPhotos`)
 /// with dots on the photo. A single photo shows no dots.
@@ -46,7 +47,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
                 itemBuilder:
                     (context, i) => PetPhoto(
                       widget.photos[i],
-                      label: '${widget.label}, photo ${i + 1} sur $count',
+                      label: context.s.fmt('gallery.photoOf', {'label': widget.label, 'index': i + 1, 'count': count}),
                     ),
               ),
               if (count > 1)

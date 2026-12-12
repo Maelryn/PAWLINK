@@ -7,6 +7,7 @@ import '../../core/theme/app_spacing.dart';
 import 'app_icon.dart';
 import 'illustration.dart';
 import 'round_close_button.dart';
+import '../../core/i18n/app_strings.dart';
 
 enum _CreateChoice { report, adopt }
 
@@ -28,7 +29,7 @@ Future<void> showCreateSheet(BuildContext context) async {
     case _CreateChoice.adopt:
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Bientôt disponible')));
+      ).showSnackBar(SnackBar(content: Text(context.s['sheet.comingSoon'])));
   }
 }
 
@@ -96,10 +97,10 @@ class _CreateSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 17),
-            Text('Que voulez-vous faire ?', style: textTheme.headlineMedium),
+            Text(context.s['home.whatToDo'], style: textTheme.headlineMedium),
             const SizedBox(height: 5),
             Text(
-              'Votre signalement aide la communauté à intervenir plus vite.',
+              context.s['sheet.subtitle'],
               style: textTheme.bodyMedium!.copyWith(
                 color: colors.textSecondary,
               ),
@@ -113,8 +114,8 @@ class _CreateSheet extends StatelessWidget {
                 color: colors.primaryContainer,
                 borderRadius: AppRadius.lgAll,
               ),
-              title: 'Signaler un animal',
-              subtitle: 'Blessé, perdu ou en danger',
+              title: context.s['hero.reportCta'],
+              subtitle: context.s['sheet.reportSubtitle'],
               onTap: () => Navigator.of(context).pop(_CreateChoice.report),
             ),
             const SizedBox(height: 9),
@@ -126,8 +127,8 @@ class _CreateSheet extends StatelessWidget {
                 gradient: colors.tone(AppTone.pink),
                 borderRadius: AppRadius.lgAll,
               ),
-              title: "Proposer à l'adoption",
-              subtitle: 'Publier un profil documenté',
+              title: context.s['sheet.adoptTitle'],
+              subtitle: context.s['sheet.adoptSubtitle'],
               onTap: () => Navigator.of(context).pop(_CreateChoice.adopt),
             ),
           ],

@@ -2,6 +2,7 @@
 // (`apps/web/lib/species.ts`, `ReportFlow.tsx`) so a case made here reads the
 // same on both.
 
+import '../../../core/i18n/app_strings.dart';
 import '../../adopt/data/adoption_models.dart' show Species;
 import '../../cases/data/case_models.dart' show CaseCategory;
 
@@ -63,11 +64,13 @@ String? speciesIllustration(Species species) => switch (species) {
 };
 
 class ConditionTag {
-  const ConditionTag(this.id, this.label, {this.highlight = false});
+  const ConditionTag(this.id, this.labelKey, {this.highlight = false});
 
   /// Stored on the case; the same ids as the web.
   final String id;
-  final String label;
+
+  /// Localization key in AppStrings (`tag.<id>`), resolved at display time.
+  final String labelKey;
 
   /// Drawn in the urgent color when selected. Only a visual cue: the triage
   /// rules have their own list.
@@ -75,29 +78,29 @@ class ConditionTag {
 }
 
 const conditionTags = [
-  ConditionTag('injured', 'Blessé', highlight: true),
-  ConditionTag('bleeding', 'Saignement', highlight: true),
-  ConditionTag('burned', 'Brûlures', highlight: true),
-  ConditionTag('trapped', 'Piégé', highlight: true),
-  ConditionTag('smoke', 'Fumée', highlight: true),
-  ConditionTag('breathing', 'Respire mal', highlight: true),
-  ConditionTag('lost', 'Perdu'),
-  ConditionTag('abandoned', 'Abandonné'),
-  ConditionTag('thin', 'Maigre'),
-  ConditionTag('dehydrated', 'Déshydraté'),
-  ConditionTag('limping', 'Boite'),
-  ConditionTag('not-eating', 'Ne mange plus'),
-  ConditionTag('eyes', 'Yeux qui coulent'),
-  ConditionTag('sneezing', 'Éternue'),
-  ConditionTag('skin', 'Problème de peau'),
-  ConditionTag('coughing', 'Tousse'),
-  ConditionTag('young', 'Très jeune'),
-  ConditionTag('needs-food', 'Besoin de nourriture'),
+  ConditionTag('injured', 'tag.injured', highlight: true),
+  ConditionTag('bleeding', 'tag.bleeding', highlight: true),
+  ConditionTag('burned', 'tag.burned', highlight: true),
+  ConditionTag('trapped', 'tag.trapped', highlight: true),
+  ConditionTag('smoke', 'tag.smoke', highlight: true),
+  ConditionTag('breathing', 'tag.breathing', highlight: true),
+  ConditionTag('lost', 'tag.lost'),
+  ConditionTag('abandoned', 'tag.abandoned'),
+  ConditionTag('thin', 'tag.thin'),
+  ConditionTag('dehydrated', 'tag.dehydrated'),
+  ConditionTag('limping', 'tag.limping'),
+  ConditionTag('not-eating', 'tag.not-eating'),
+  ConditionTag('eyes', 'tag.eyes'),
+  ConditionTag('sneezing', 'tag.sneezing'),
+  ConditionTag('skin', 'tag.skin'),
+  ConditionTag('coughing', 'tag.coughing'),
+  ConditionTag('young', 'tag.young'),
+  ConditionTag('needs-food', 'tag.needs-food'),
 ];
 
-String tagLabel(String id) {
+String tagLabel(AppStrings s, String id) {
   for (final tag in conditionTags) {
-    if (tag.id == id) return tag.label;
+    if (tag.id == id) return s[tag.labelKey];
   }
   return id;
 }

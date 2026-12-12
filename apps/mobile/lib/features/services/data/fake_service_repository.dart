@@ -1,14 +1,18 @@
 import '../../adopt/data/adoption_models.dart' show GeoPoint, UserLite;
 import 'service_models.dart';
 import 'service_repository.dart';
+import '../../../core/i18n/app_strings.dart';
+import '../../../core/i18n/locale_provider.dart';
 
 /// Demo listings in different cities. Replace with the API-backed repository.
 class FakeServiceRepository implements ServiceRepository {
   FakeServiceRepository({
     this.viewerId = 'me',
+    AppStrings? strings,
     List<Review> reviews = const [],
     List<Booking> bookings = const [],
-  }) : _reviews = [...reviews],
+  }) : _strings = strings ?? stringsForLocale(AppLocale.fr),
+       _reviews = [...reviews],
        _bookings = [...bookings];
 
   /// Reviews on four places and one appointment request in each state, so
@@ -16,9 +20,9 @@ class FakeServiceRepository implements ServiceRepository {
   /// Oliviers confirmed (and reviewed by the viewer), Didouche sent,
   /// Ambulance declined, Khadra cancelled, Blida open to ask, Refuge not Pro,
   /// Pension Les Amis owned by the viewer.
-  factory FakeServiceRepository.demo({String viewerId = 'me'}) {
+  factory FakeServiceRepository.demo({String viewerId = 'me', AppStrings? strings}) {
     final now = DateTime.now();
-    UserLite me() => UserLite(id: viewerId, name: 'Moi');
+    UserLite me() => UserLite(id: viewerId, name: (strings ?? stringsForLocale(AppLocale.fr))['report.me']);
 
     Review review(
       String id,
@@ -60,6 +64,7 @@ class FakeServiceRepository implements ServiceRepository {
 
     return FakeServiceRepository(
       viewerId: viewerId,
+      strings: strings,
       reviews: [
         review(
           'rv1',
@@ -155,6 +160,7 @@ class FakeServiceRepository implements ServiceRepository {
 
   /// The signed-in user; auth is not wired yet.
   final String viewerId;
+  final AppStrings _strings;
   final List<Review> _reviews;
 
   /// Newest first.
@@ -312,7 +318,7 @@ class FakeServiceRepository implements ServiceRepository {
     final review = Review(
       id: 'rv${DateTime.now().microsecondsSinceEpoch}',
       serviceId: serviceId,
-      author: UserLite(id: viewerId, name: 'Moi'),
+      author: UserLite(id: viewerId, name: _strings['report.me']),
       rating: rating,
       text: text.trim(),
       createdAt: DateTime.now(),
@@ -353,7 +359,7 @@ class FakeServiceRepository implements ServiceRepository {
     final booking = Booking(
       id: 'bk${DateTime.now().microsecondsSinceEpoch}',
       serviceId: serviceId,
-      from: UserLite(id: viewerId, name: 'Moi'),
+      from: UserLite(id: viewerId, name: _strings['report.me']),
       date: date,
       time: time,
       animal: animal.trim(),

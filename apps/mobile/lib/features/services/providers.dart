@@ -9,6 +9,7 @@ import 'data/service_models.dart';
 import 'data/service_repository.dart';
 
 import '../auth/providers.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// Id of the signed-in user; `'me'` keeps the demo repositories working.
 final currentUserIdProvider = Provider<String>((ref) {
@@ -20,7 +21,7 @@ final serviceRepositoryProvider = Provider<ServiceRepository>((ref) {
   if (ApiConfig.on(ApiFeature.services)) {
     return ApiServiceRepository(ref.watch(apiClientProvider));
   }
-  return FakeServiceRepository.demo(viewerId: ref.watch(currentUserIdProvider));
+  return FakeServiceRepository.demo(viewerId: ref.watch(currentUserIdProvider), strings: ref.watch(appStringsProvider));
 });
 
 final servicesProvider = FutureProvider<List<Service>>(

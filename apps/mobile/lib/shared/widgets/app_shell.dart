@@ -1,4 +1,5 @@
 import 'dart:ui';
+import '../../core/i18n/app_strings.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -36,20 +37,21 @@ class AppShell extends StatelessWidget {
 }
 
 class _NavItem {
-  const _NavItem(this.label, this.icon);
+  const _NavItem(this.labelKey, this.icon);
 
-  final String label;
+  /// Localization key in AppStrings (resolved where the item is drawn).
+  final String labelKey;
   final String icon;
 }
 
 const _leadingItems = [
-  _NavItem('Accueil', 'assets/icons/home.svg'),
-  _NavItem('Adopter', 'assets/icons/heart.svg'),
+  _NavItem('nav.home', 'assets/icons/home.svg'),
+  _NavItem('nav.adopt', 'assets/icons/heart.svg'),
 ];
 
 const _trailingItems = [
-  _NavItem('Services', 'assets/icons/stethoscope.svg'),
-  _NavItem('Carte', 'assets/icons/map.svg'),
+  _NavItem('nav.services', 'assets/icons/stethoscope.svg'),
+  _NavItem('nav.map', 'assets/icons/map.svg'),
 ];
 
 /// Floating glass bar from the Make file: two tabs, the raised "+" create
@@ -165,11 +167,12 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final color = selected ? colors.link : colors.textTertiary;
+    final label = context.s[item.labelKey];
 
     return Semantics(
       button: true,
       selected: selected,
-      label: item.label,
+      label: label,
       child: ExcludeSemantics(
         child: Center(
           child: SizedBox(
@@ -191,7 +194,7 @@ class _NavButton extends StatelessWidget {
                     ),
                     const SizedBox(height: _gap),
                     Text(
-                      item.label,
+                      label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.navLabel().copyWith(color: color),
@@ -224,7 +227,7 @@ class _CreateButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Signaler',
+      label: context.s['nav.report'],
       child: ExcludeSemantics(
         child: Center(
           child: Transform.translate(

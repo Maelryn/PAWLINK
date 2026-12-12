@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import 'auth_models.dart';
+import '../../../core/i18n/app_strings.dart';
 
 /// Sign in, sign up and the session that survives a restart.
 abstract interface class AuthRepository {
@@ -29,9 +30,10 @@ abstract interface class AuthRepository {
 }
 
 class ApiAuthRepository implements AuthRepository {
-  ApiAuthRepository(this._client);
+  ApiAuthRepository(this._client, this._strings);
 
   final ApiClient _client;
+  final AppStrings _strings;
 
   @override
   Future<AuthUser> login({
@@ -110,19 +112,19 @@ class ApiAuthRepository implements AuthRepository {
   AuthUser _adopt(Map<String, dynamic> json) {
     final token = json['accessToken'];
     if (token is! String || token.isEmpty) {
-      throw const ApiException(
+      throw ApiException(
         status: 0,
         code: 'BAD_RESPONSE',
-        message: 'Réponse de connexion invalide.',
+        message: _strings['error.badResponse'],
       );
     }
     _client.adoptSession(token);
     final user = AuthUser.fromJson(json['user']);
     if (user == null) {
-      throw const ApiException(
+      throw ApiException(
         status: 0,
         code: 'BAD_RESPONSE',
-        message: 'Profil manquant dans la réponse.',
+        message: _strings['error.missingProfile'],
       );
     }
     return user;

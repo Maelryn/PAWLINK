@@ -16,6 +16,8 @@ import 'adopt_format.dart';
 import 'widgets/adopt_action_bar.dart';
 import 'widgets/adopt_request_sheet.dart';
 import 'widgets/photo_gallery.dart';
+import '../../../core/i18n/app_strings.dart';
+import '../../../core/i18n/demo_texts.dart';
 
 /// Adoption profile: photos, story, health, character, who publishes it, and
 /// the bar to ask for the animal. Behavior follows the web `/adopt/[id]`;
@@ -41,15 +43,15 @@ class AdoptDetailScreen extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error:
               (error, stack) => _Message(
-                title: 'Impossible de charger cet animal.',
-                actionLabel: 'Réessayer',
+                title: context.s['adoptDetail.loadError'],
+                actionLabel: context.s['common.retry'],
                 onAction: () => ref.invalidate(adoptionProvider(id)),
               ),
           data: (pet) {
             if (pet == null) {
               return _Message(
-                title: "Cet animal n'est plus disponible.",
-                actionLabel: 'Retour',
+                title: context.s['adoptDetail.unavailable'],
+                actionLabel: context.s['common.back'],
                 onAction: () => context.pop(),
               );
             }
@@ -71,9 +73,9 @@ class AdoptDetailScreen extends ConsumerWidget {
                           _StatTiles(pet: pet),
                           const SizedBox(height: AppSpacing.md),
                           _Section(
-                            title: 'Son histoire',
+                            title: context.s['adoptDetail.history'],
                             child: Text(
-                              pet.story,
+                              demoText(context.s, pet.story),
                               style: Theme.of(context).textTheme.bodyLarge,
                             ),
                           ),
@@ -99,7 +101,7 @@ class AdoptDetailScreen extends ConsumerWidget {
                         final mine = request.value;
                         if (mine != null) {
                           ref.read(adoptionRequestActionsProvider).cancel(mine);
-                          _toast(context, 'Demande annulée');
+                          _toast(context, context.s['adoptDetail.requestCancelled']);
                         }
                       },
                       onCall: (phone) => _open(Uri(scheme: 'tel', path: phone)),
@@ -126,7 +128,7 @@ class AdoptDetailScreen extends ConsumerWidget {
     if (sent == true && context.mounted) {
       _toast(
         context,
-        'Demande envoyée. Vous serez prévenu quand le propriétaire répondra.',
+        context.s['adoptDetail.requestSent'],
       );
     }
   }
@@ -158,7 +160,7 @@ class _BackButton extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Semantics(
         button: true,
-        label: 'Retour',
+        label: context.s['common.back'],
         child: ExcludeSemantics(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -227,8 +229,8 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${pet.breed ?? speciesLabel(pet.species)} · '
-            '${formatAge(pet.ageMonths)} · ${sexLabel(pet.sex)}',
+            '${pet.breed == null ? speciesLabel(context.s, pet.species) : demoText(context.s, pet.breed!)} · '
+            '${formatAge(context.s, pet.ageMonths)} · ${sexLabel(context.s, pet.sex)}',
             style: textTheme.bodyLarge!.copyWith(color: colors.textSecondary),
           ),
         ],
@@ -245,9 +247,9 @@ class _StatTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stats = [
-      ('Espèce', speciesLabel(pet.species)),
-      ('Âge', formatAge(pet.ageMonths)),
-      ('Sexe', sexLabel(pet.sex)),
+      (context.s['adoptDetail.species'], speciesLabel(context.s, pet.species)),
+      (context.s['adoptDetail.age'], formatAge(context.s, pet.ageMonths)),
+      (context.s['adoptDetail.sex'], sexLabel(context.s, pet.sex)),
     ];
 
     return Row(
@@ -374,7 +376,7 @@ class _HealthSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Santé', style: textTheme.headlineSmall)),
+              Expanded(child: Text(context.s['adoptDetail.health'], style: textTheme.headlineSmall)),
               const SizedBox(width: AppSpacing.sm),
               Flexible(
                 child: DecoratedBox(
@@ -388,7 +390,7 @@ class _HealthSection extends StatelessWidget {
                       vertical: 5,
                     ),
                     child: Text(
-                      pet.healthStatus,
+                      demoText(context.s, pet.healthStatus),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.labelMedium!.copyWith(
@@ -402,7 +404,7 @@ class _HealthSection extends StatelessWidget {
           ),
           if (pet.vaccinations.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
-            const _Eyebrow('Vaccins'),
+            _Eyebrow(context.s['adoptDetail.vaccines']),
             const SizedBox(height: AppSpacing.sm),
             for (final v in pet.vaccinations) ...[
               _VaccineRow(vaccination: v),
@@ -411,7 +413,7 @@ class _HealthSection extends StatelessWidget {
           ],
           if (pet.medicalHistory.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            const _Eyebrow('Historique médical'),
+            _Eyebrow(context.s['adoptDetail.medicalHistory']),
             const SizedBox(height: AppSpacing.md),
             _Timeline(entries: pet.medicalHistory),
           ],
@@ -467,7 +469,7 @@ class _VaccineRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Text(vaccination.name, style: textTheme.titleMedium),
+              child: Text(demoText(context.s, vaccination.name), style: textTheme.titleMedium),
             ),
             SvgPicture.asset(
               'assets/icons/syringe.svg',
@@ -480,7 +482,7 @@ class _VaccineRow extends StatelessWidget {
             ),
             const SizedBox(width: 5),
             Text(
-              formatDate(vaccination.date),
+              formatDate(context.s, vaccination.date),
               style: textTheme.labelMedium!.copyWith(
                 fontWeight: FontWeight.w400,
                 color: colors.textSecondary,
@@ -545,13 +547,13 @@ class _Timeline extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            formatDate(entries[i].date),
+                            formatDate(context.s, entries[i].date),
                             style: textTheme.labelMedium!.copyWith(
                               fontWeight: FontWeight.w400,
                               color: colors.textSecondary,
                             ),
                           ),
-                          Text(entries[i].note, style: textTheme.bodyLarge),
+                          Text(demoText(context.s, entries[i].note), style: textTheme.bodyLarge),
                         ],
                       ),
                     ),
@@ -580,7 +582,7 @@ class _CharacterSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (pet.behavior.isNotEmpty) ...[
-            const _Eyebrow('Caractère'),
+            _Eyebrow(context.s['adoptDetail.character']),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 6,
@@ -598,7 +600,7 @@ class _CharacterSection extends StatelessWidget {
                         vertical: 6,
                       ),
                       child: Text(
-                        b,
+                        demoText(context.s, b),
                         style: textTheme.titleSmall!.copyWith(
                           color: colors.link,
                         ),
@@ -611,7 +613,7 @@ class _CharacterSection extends StatelessWidget {
           if (pet.behavior.isNotEmpty && pet.careNeeds.isNotEmpty)
             const SizedBox(height: AppSpacing.lg),
           if (pet.careNeeds.isNotEmpty) ...[
-            const _Eyebrow('Besoins'),
+            _Eyebrow(context.s['adoptDetail.needs']),
             const SizedBox(height: AppSpacing.sm),
             for (final c in pet.careNeeds)
               Padding(
@@ -624,7 +626,7 @@ class _CharacterSection extends StatelessWidget {
                       style: textTheme.bodyLarge!.copyWith(color: colors.link),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(c, style: textTheme.bodyLarge)),
+                    Expanded(child: Text(demoText(context.s, c), style: textTheme.bodyLarge)),
                   ],
                 ),
               ),
@@ -671,7 +673,7 @@ class _PublisherCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Publié par',
+                  context.s['adoptDetail.publishedBy'],
                   style: textTheme.labelMedium!.copyWith(
                     fontWeight: FontWeight.w400,
                     color: colors.textSecondary,

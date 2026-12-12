@@ -15,6 +15,7 @@ import '../../cases/providers.dart';
 import '../data/notification_models.dart';
 import '../providers.dart';
 import '../../services/presentation/service_format.dart' show timeAgo;
+import '../../../core/i18n/app_strings.dart';
 
 /// Where a notification leads on mobile, translated from the web `href`
 /// (`/services/s2`, `/cases/<id>#verify`, `/account?tab=…`).
@@ -62,12 +63,12 @@ class NotificationsScreen extends ConsumerWidget {
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.arrow_back),
-                    tooltip: 'Retour',
+                    tooltip: context.s['common.back'],
                   ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'Notifications',
+                      context.s['settings.notifications'],
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -87,7 +88,7 @@ class NotificationsScreen extends ConsumerWidget {
                                           ref
                                               .read(notificationActionsProvider)
                                               .markAllRead(),
-                                  child: const Text('Tout marquer comme lu'),
+                                  child: Text(context.s['notif.markAllRead']),
                                 )
                                 : const SizedBox.shrink(),
                     orElse: () => const SizedBox.shrink(),
@@ -108,8 +109,8 @@ class NotificationsScreen extends ConsumerWidget {
                       (error, _) => _ErrorCard(
                         message:
                             error is ApiException
-                                ? error.message
-                                : 'Impossible de charger vos notifications.',
+                                ? error.localized(context.s)
+                                : context.s['notif.loadError'],
                         onRetry: () => ref.invalidate(notificationsProvider),
                       ),
                   data:
@@ -185,7 +186,7 @@ class _NotificationTile extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      notification.message,
+                      notification.messageFor(context.s),
                       style: TextStyle(
                         color: colors.textPrimary,
                         fontSize: 14,
@@ -195,7 +196,7 @@ class _NotificationTile extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      timeAgo(notification.createdAt),
+                      timeAgo(context.s, notification.createdAt),
                       style: TextStyle(
                         color: colors.textTertiary,
                         fontSize: 12,
@@ -297,12 +298,12 @@ class _EmptyCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            "Aucune notification pour l'instant.",
+            context.s['notif.emptyTitle'],
             style: TextStyle(color: colors.textSecondary, fontSize: 15),
           ),
           const SizedBox(height: 6),
           Text(
-            'Les demandes, réservations et avis apparaîtront ici.',
+            context.s['notif.emptyBody'],
             textAlign: TextAlign.center,
             style: TextStyle(color: colors.textTertiary, fontSize: 13),
           ),
@@ -329,7 +330,7 @@ class _SignInCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Connectez-vous pour voir vos notifications',
+            context.s['notif.signInTitle'],
             style: TextStyle(
               color: colors.textPrimary,
               fontSize: 16,
@@ -338,7 +339,7 @@ class _SignInCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Demandes d\'adoption, rendez-vous et avis vous attendent après la connexion.',
+            context.s['notif.signInBody'],
             style: TextStyle(
               color: colors.textSecondary,
               fontSize: 13,
@@ -347,7 +348,7 @@ class _SignInCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           PrimaryButton(
-            label: 'Se connecter',
+            label: context.s['settings.login'],
             onPressed: () => context.push(AppRoutes.login),
           ),
         ],
@@ -380,7 +381,7 @@ class _ErrorCard extends StatelessWidget {
             style: TextStyle(color: colors.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 14),
-          PrimaryButton(label: 'Réessayer', onPressed: onRetry),
+          PrimaryButton(label: context.s['common.retry'], onPressed: onRetry),
         ],
       ),
     );

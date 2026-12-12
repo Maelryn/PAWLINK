@@ -6,6 +6,8 @@ import 'package:pawlink/core/theme/app_theme.dart';
 import 'package:pawlink/features/notifications/data/notification_models.dart';
 import 'package:pawlink/features/notifications/data/notification_repository.dart';
 import 'package:pawlink/features/notifications/presentation/notifications_screen.dart';
+import 'package:pawlink/core/i18n/app_strings.dart';
+import 'package:pawlink/core/i18n/locale_provider.dart';
 
 void main() {
   group('AppNotification.fromJson', () {
@@ -23,8 +25,8 @@ void main() {
       expect(notification, isNotNull);
       expect(notification!.kind, NotificationKind.booking);
       expect(notification.read, isFalse);
-      expect(notification.message, contains('Ines Khelifi'));
-      expect(notification.message, contains('rendez-vous'));
+      expect(notification.messageFor(stringsForLocale(AppLocale.fr)), contains('Ines Khelifi'));
+      expect(notification.messageFor(stringsForLocale(AppLocale.fr)), contains('rendez-vous'));
     });
 
     test('an unknown kind falls back instead of breaking the list', () {

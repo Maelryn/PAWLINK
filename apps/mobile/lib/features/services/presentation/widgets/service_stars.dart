@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/i18n/app_strings.dart';
 
 /// Five stars, [value] of them filled (rounded).
 class ServiceStars extends StatelessWidget {
@@ -15,7 +16,7 @@ class ServiceStars extends StatelessWidget {
     final filled = value.round();
 
     return Semantics(
-      label: '${value.toStringAsFixed(1)} sur 5',
+      label: context.s.fmt('stars.ofFive', {'value': value.toStringAsFixed(1)}),
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -62,7 +63,7 @@ class StarRatingInput extends StatelessWidget {
           Semantics(
             button: true,
             selected: i == value,
-            label: '$i sur 5',
+            label: context.s.fmt('stars.ofFive', {'value': i}),
             child: ExcludeSemantics(
               child: InkResponse(
                 key: ValueKey('review-star-$i'),

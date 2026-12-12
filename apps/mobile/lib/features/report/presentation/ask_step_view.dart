@@ -7,19 +7,20 @@ import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/illustration.dart';
 import '../../cases/data/case_models.dart' show FollowUpId;
 import '../providers.dart';
+import '../../../core/i18n/app_strings.dart';
 
-const _questions = {
-  FollowUpId.conscious: "L'animal est-il conscient ?",
-  FollowUpId.bleeding: 'Saigne-t-il beaucoup ?',
-  FollowUpId.walk: 'Peut-il se lever ou marcher ?',
-  FollowUpId.eating: 'Boit-il ou mange-t-il ce que vous lui donnez ?',
+const _questionKeys = {
+  FollowUpId.conscious: 'followup.conscious.q',
+  FollowUpId.bleeding: 'followup.bleeding.q',
+  FollowUpId.walk: 'followup.walk.q',
+  FollowUpId.eating: 'followup.eating.q',
 };
 
-const _hints = {
-  FollowUpId.conscious: 'Yeux ouverts, il réagit quand vous lui parlez',
-  FollowUpId.bleeding: 'Du sang qui continue de couler',
-  FollowUpId.walk: 'Même lentement ou en boitant',
-  FollowUpId.eating: "De l'eau ou un peu de nourriture",
+const _hintKeys = {
+  FollowUpId.conscious: 'followup.conscious.hint',
+  FollowUpId.bleeding: 'followup.bleeding.hint',
+  FollowUpId.walk: 'followup.walk.hint',
+  FollowUpId.eating: 'followup.eating.hint',
 };
 
 /// The triage asks what is still missing, one question at a time, with big
@@ -65,8 +66,11 @@ class AskStepView extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'PawLink · question ${index + 1} sur '
-                                '${state.questions.length}'
+                        context.s
+                            .fmt('ask.counter', {
+                              'index': index + 1,
+                              'total': state.questions.length,
+                            })
                             .toUpperCase(),
                         textAlign: TextAlign.center,
                         style: textTheme.labelMedium!.copyWith(
@@ -75,7 +79,7 @@ class AskStepView extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        "Une petite question pour bien évaluer l'urgence",
+                        context.s['ask.subtitle'],
                         textAlign: TextAlign.center,
                         style: textTheme.bodyMedium!.copyWith(
                           color: colors.textSecondary,
@@ -88,13 +92,13 @@ class AskStepView extends ConsumerWidget {
                           children: [
                             const SizedBox(height: AppSpacing.xl),
                             Text(
-                              _questions[question]!,
+                              context.s[_questionKeys[question]!],
                               textAlign: TextAlign.center,
                               style: textTheme.headlineMedium,
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Text(
-                              _hints[question]!,
+                              context.s[_hintKeys[question]!],
                               textAlign: TextAlign.center,
                               style: textTheme.bodyLarge!.copyWith(
                                 color: colors.textSecondary,
@@ -157,7 +161,7 @@ class AskStepView extends ConsumerWidget {
                   Expanded(
                     child: _AnswerButton(
                       key: const ValueKey('report-answer-yes'),
-                      label: 'Oui',
+                      label: context.s['ask.yes'],
                       icon: 'assets/icons/check.svg',
                       color: colors.success,
                       onTap: () => controller.answer(true),
@@ -167,7 +171,7 @@ class AskStepView extends ConsumerWidget {
                   Expanded(
                     child: _AnswerButton(
                       key: const ValueKey('report-answer-no'),
-                      label: 'Non',
+                      label: context.s['ask.no'],
                       icon: 'assets/icons/x.svg',
                       color: colors.urgent,
                       onTap: () => controller.answer(false),
@@ -180,7 +184,7 @@ class AskStepView extends ConsumerWidget {
                 key: const ValueKey('report-answer-unsure'),
                 onPressed: () => controller.answer(null),
                 child: Text(
-                  'Je ne sais pas',
+                  context.s['ask.dontKnow'],
                   style: textTheme.labelLarge!.copyWith(
                     color: colors.textSecondary,
                   ),

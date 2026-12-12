@@ -10,6 +10,7 @@ import 'data/api_case_repository.dart';
 import 'data/case_models.dart';
 import 'data/case_repository.dart';
 import 'data/fake_case_repository.dart';
+import '../../core/i18n/app_strings.dart';
 
 /// The visible map box, pushed by the map screen. The API-backed repository
 /// only asks for what the user can see.
@@ -35,9 +36,9 @@ final mapBoundsProvider = NotifierProvider<MapBoundsNotifier, GeoBounds?>(
 
 final caseRepositoryProvider = Provider<CaseRepository>((ref) {
   if (ApiConfig.on(ApiFeature.cases)) {
-    return ApiCaseRepository(ref.watch(apiClientProvider));
+    return ApiCaseRepository(ref.watch(apiClientProvider), strings: ref.watch(appStringsProvider));
   }
-  return FakeCaseRepository.demo(viewerId: ref.watch(currentUserIdProvider));
+  return FakeCaseRepository.demo(viewerId: ref.watch(currentUserIdProvider), strings: ref.watch(appStringsProvider));
 });
 
 /// Every case, live: a case added through the repository (the Signaler flow)
