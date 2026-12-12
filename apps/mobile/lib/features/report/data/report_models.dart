@@ -7,13 +7,24 @@ import '../../adopt/data/adoption_models.dart' show Species;
 import '../../cases/data/case_models.dart' show CaseCategory;
 
 /// Where the position came from, and whether it is usable.
-enum LocationStatus { idle, locating, found, denied, outside }
+enum LocationStatus {
+  idle,
+  locating,
+  found,
+  denied,
+  deniedForever,
+  serviceOff,
+  unavailable,
+  outside,
+}
 
 class ReportPosition {
   const ReportPosition({
     required this.lat,
     required this.lng,
     this.isDemo = false,
+    this.isMocked = false,
+    this.accuracyMeters,
   });
 
   final double lat;
@@ -21,6 +32,12 @@ class ReportPosition {
 
   /// The "position de démo" shortcut: the report is marked "not on site".
   final bool isDemo;
+
+  /// The platform flagged this fix as mocked (developer options).
+  final bool isMocked;
+
+  /// Platform-reported precision, when known. Shown under the coordinates.
+  final double? accuracyMeters;
 }
 
 /// Species the reporter can pick, in the web's order (companions first).

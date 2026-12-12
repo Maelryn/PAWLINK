@@ -199,6 +199,10 @@ const Map<String, String> kStringsFr = {
   'map.reportHere': 'Signaler ici',
   'map.locationUnavailable':
       'Position indisponible. Activez la localisation pour PawLink.',
+  'map.locationServiceOff':
+      'Activez la localisation (GPS) pour vous centrer sur la carte.',
+  'map.locationDeniedForever':
+      "Localisation refusée : autorisez-la dans les réglages de l'application.",
   'map.myPosition': 'Ma position',
   'map.searchHint': 'Rechercher un lieu, un cas...',
   'map.emergencyMode': 'Mode urgence',
@@ -442,6 +446,21 @@ const Map<String, String> kStringsFr = {
       "Votre position semble être hors d'Algérie. Signaler, publier et s'inscrire sont réservés aux personnes en Algérie.",
   'location.deniedBody':
       'Pour garder les signalements fiables, PawLink a besoin de votre position. Autorisez la localisation dans les réglages du téléphone, puis réessayez.',
+  'location.deniedForeverTitle': 'Accès à la localisation bloqué',
+  'location.deniedForeverBody':
+      "Vous avez refusé l'accès à la localisation. Autorisez-la dans les réglages de l'application, puis réessayez.",
+  'location.serviceOffTitle': 'Localisation désactivée',
+  'location.serviceOffBody':
+      'Activez la localisation (GPS) dans les réglages de votre téléphone, puis réessayez.',
+  'location.unavailableTitle': 'Position introuvable',
+  'location.unavailableBody':
+      "Votre position n'a pas pu être déterminée. Réessayez à ciel ouvert ou avec un meilleur signal.",
+  'location.openSettings': 'Ouvrir les réglages',
+  'location.openLocationSettings': 'Ouvrir la localisation',
+  'location.mockedTitle': 'Position simulée',
+  'location.mockedBody':
+      'Ce signalement sera marqué « pas sur place » et ne comptera pas comme vérifié.',
+  'location.accuracy': 'précision ±{m} m',
   'location.tryDemoTitle': 'Juste pour essayer ?',
   'location.tryDemoBody':
       'Utilisez une position de démo. Ce que vous publiez sera marqué « pas sur place » et ne comptera pas comme vérifié.',
@@ -723,6 +742,8 @@ const Map<String, String> kStringsEn = {
 
   'map.reportHere': 'Report here',
   'map.locationUnavailable': 'Position unavailable. Enable location for PawLink.',
+  'map.locationServiceOff': 'Turn on location (GPS) to center on you.',
+  'map.locationDeniedForever': 'Location refused: allow it in the app settings.',
   'map.myPosition': 'My position',
   'map.searchHint': 'Search a place, a case...',
   'map.emergencyMode': 'Emergency mode',
@@ -960,6 +981,21 @@ const Map<String, String> kStringsEn = {
       'Your position seems to be outside Algeria. Reporting, publishing and signing up are reserved for people in Algeria.',
   'location.deniedBody':
       'To keep reports reliable, PawLink needs your position. Allow location in your phone settings, then try again.',
+  'location.deniedForeverTitle': 'Location access blocked',
+  'location.deniedForeverBody':
+      'You refused location access. Allow it in the app settings, then try again.',
+  'location.serviceOffTitle': 'Location is off',
+  'location.serviceOffBody':
+      'Turn on location (GPS) in your phone settings, then try again.',
+  'location.unavailableTitle': 'Position unavailable',
+  'location.unavailableBody':
+      'Your position could not be determined. Try again outdoors or with a better signal.',
+  'location.openSettings': 'Open settings',
+  'location.openLocationSettings': 'Open location settings',
+  'location.mockedTitle': 'Simulated position',
+  'location.mockedBody':
+      'This report will be marked "not on site" and will not count as verified.',
+  'location.accuracy': 'accuracy ±{m} m',
   'location.tryDemoTitle': 'Just to try?',
   'location.tryDemoBody':
       'Use a demo position. What you publish will be marked "not on site" and will not count as verified.',

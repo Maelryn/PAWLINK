@@ -19,8 +19,8 @@ import '../../core/i18n/app_strings.dart';
 
 /// How the flow reads the phone's position. A provider so tests can replace
 /// the platform call.
-final devicePositionProvider = Provider<Future<LatLng?> Function()>(
-  (ref) => resolveUserLocation,
+final devicePositionProvider = Provider<Future<LocationResult> Function()>(
+  (ref) => resolveUserLocationDetailed,
 );
 
 /// Number of steps of the form: photo, place, animal, situation.
@@ -173,17 +173,33 @@ class ReportController extends Notifier<ReportState> {
   /// Asks for the device position. It must be inside Algeria.
   Future<void> locate() async {
     state = state.copyWith(location: LocationStatus.locating);
-    final here = await ref.read(devicePositionProvider)();
+    final result = await ref.read(devicePositionProvider)();
     if (!ref.mounted) return;
-    if (here == null) {
-      state = state.copyWith(location: LocationStatus.denied);
-    } else if (!Algeria.contains(here)) {
-      state = state.copyWith(location: LocationStatus.outside);
-    } else {
-      state = state.copyWith(
-        location: LocationStatus.found,
-        draft: _draft.copyWith(position: _positionOf(here)),
-      );
+    switch (result) {
+      case LocationFound(:final point, :final accuracyMeters, :final isMocked):
+        if (!Algeria.contains(point)) {
+          state = state.copyWith(location: LocationStatus.outside);
+        } else {
+          state = state.copyWith(
+            location: LocationStatus.found,
+            draft: _draft.copyWith(
+              position: _positionOf(
+                point,
+                accuracyMeters: accuracyMeters,
+                isMocked: isMocked,
+              ),
+            ),
+          );
+        }
+      case LocationFailed(:final failure):
+        state = state.copyWith(
+          location: switch (failure) {
+            LocationFailure.serviceDisabled => LocationStatus.serviceOff,
+            LocationFailure.denied => LocationStatus.denied,
+            LocationFailure.deniedForever => LocationStatus.deniedForever,
+            LocationFailure.unavailable => LocationStatus.unavailable,
+          },
+        );
     }
   }
 
@@ -192,12 +208,22 @@ class ReportController extends Notifier<ReportState> {
       state = state.copyWith(
         location: LocationStatus.found,
         draft: _draft.copyWith(
-          position: _positionOf(Algeria.demoPosition, true),
+          position: _positionOf(Algeria.demoPosition, isDemo: true),
         ),
       );
 
-  ReportPosition _positionOf(LatLng p, [bool isDemo = false]) =>
-      ReportPosition(lat: p.latitude, lng: p.longitude, isDemo: isDemo);
+  ReportPosition _positionOf(
+    LatLng p, {
+    bool isDemo = false,
+    double? accuracyMeters,
+    bool isMocked = false,
+  }) => ReportPosition(
+    lat: p.latitude,
+    lng: p.longitude,
+    isDemo: isDemo,
+    accuracyMeters: accuracyMeters,
+    isMocked: isMocked,
+  );
 
   void setAddress(String value) =>
       state = state.copyWith(draft: _draft.copyWith(address: value));

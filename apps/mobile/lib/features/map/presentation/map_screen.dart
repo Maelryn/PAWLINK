@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -102,25 +105,46 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<void> _locate() async {
-    final position = await ref.refresh(userLocationProvider.future);
+    final result = await ref.refresh(userLocationProvider.future);
     if (!mounted) return;
-    if (position == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.s['map.locationUnavailable'])),
-      );
-      return;
+    switch (result) {
+      case LocationFound(:final point):
+        _controller.move(point, MapConstants.focusZoom);
+      case LocationFailed(failure: LocationFailure.serviceDisabled):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.s['map.locationServiceOff'])),
+        );
+      case LocationFailed(failure: LocationFailure.deniedForever):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.s['map.locationDeniedForever']),
+            action: SnackBarAction(
+              label: context.s['location.openSettings'],
+              onPressed: () => unawaited(Geolocator.openAppSettings()),
+            ),
+          ),
+        );
+      case LocationFailed():
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.s['map.locationUnavailable'])),
+        );
     }
-    _controller.move(position, MapConstants.focusZoom);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final aboveNav = MediaQuery.paddingOf(context).bottom + _aboveNav;
-    final user = ref.watch(userLocationProvider).value;
+    final user = switch (ref.watch(userLocationProvider).value) {
+      LocationFound(:final point) => point,
+      _ => null,
+    };
 
     ref.listen(userLocationProvider, (previous, next) {
-      final position = next.value;
+      final position = switch (next.value) {
+        LocationFound(:final point) => point,
+        _ => null,
+      };
       if (position != null && !_centeredOnUser) _centerOnUser(position);
     });
     ref.listen(focusCaseProvider, (previous, next) => _showRequested(next));
@@ -144,7 +168,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               // A report may have asked for this tab before the map existed.
               _showRequested(ref.read(focusCaseProvider));
               // The position may have arrived before the map was ready.
-              final position = ref.read(userLocationProvider).value;
+              final position = switch (ref.read(userLocationProvider).value) {
+                LocationFound(:final point) => point,
+                _ => null,
+              };
               if (position != null && !_centeredOnUser) {
                 _centerOnUser(position);
               }
@@ -157,7 +184,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           children: [
             TileLayer(
               urlTemplate: MapConstants.tileUrl,
-              userAgentPackageName: MapConstants.userAgentPackageName,
+              tileProvider: NetworkTileProvider(
+                headers: MapConstants.tileHttpHeaders,
+              ),
               maxNativeZoom: 19,
             ),
             if (user != null)

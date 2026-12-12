@@ -47,7 +47,7 @@ Case buildReportCase({
     conditionTags: draft.tags,
     reporter: reporter,
     ai: analysis,
-    reporterOnSite: !position.isDemo,
+    reporterOnSite: !position.isDemo && !position.isMocked,
     trust: trust,
     moderation:
         trust.level == TrustLevel.suspicious

@@ -10,8 +10,15 @@ abstract final class MapConstants {
   /// Shown on the map; the "©" is added by the attribution widget.
   static const String attribution = 'OpenStreetMap contributors';
 
-  /// Sent with every tile request (OSM tile usage policy).
-  static const String userAgentPackageName = 'dz.pawlink.pawlink';
+  /// Sent with every tile request. A bare package name is what generic
+  /// scrapers send and gets blocked (`x-blocked`); the OSM tile policy
+  /// asks for an identifying name with a contact URL instead.
+  ///
+  /// Not const: flutter_map's TileLayer calls putIfAbsent on the provider
+  /// headers, which throws on an unmodifiable (const) map.
+  static final Map<String, String> tileHttpHeaders = {
+    'User-Agent': 'PawLink/1.0 (Android; https://github.com/Maelryn/PAWLINK)',
+  };
 
   /// Where the map opens when the user's position is not available.
   static const LatLng algiers = LatLng(36.7538, 3.0588);

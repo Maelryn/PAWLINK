@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -52,6 +55,30 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     final state = ref.watch(reportControllerProvider);
     final controller = ref.read(reportControllerProvider.notifier);
     final position = state.draft.position;
+    final failed = switch (state.location) {
+      LocationStatus.denied ||
+      LocationStatus.deniedForever ||
+      LocationStatus.serviceOff ||
+      LocationStatus.unavailable ||
+      LocationStatus.outside => true,
+      _ => false,
+    };
+    final (failureTitleKey, failureBodyKey) = switch (state.location) {
+      LocationStatus.outside => ('location.outsideTitle', 'location.outsideBody'),
+      LocationStatus.deniedForever => (
+        'location.deniedForeverTitle',
+        'location.deniedForeverBody',
+      ),
+      LocationStatus.serviceOff => (
+        'location.serviceOffTitle',
+        'location.serviceOffBody',
+      ),
+      LocationStatus.unavailable => (
+        'location.unavailableTitle',
+        'location.unavailableBody',
+      ),
+      _ => ('location.deniedTitle', 'location.deniedBody'),
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,6 +119,14 @@ class _LocationStepState extends ConsumerState<LocationStep> {
               title: context.s['location.demoTitle'],
               body: context.s['location.demoBody'],
             )
+          else if (position.isMocked)
+            InfoNote(
+              icon: 'assets/icons/pin.svg',
+              accent: colors.monitor,
+              background: colors.monitor.withValues(alpha: 0.12),
+              title: context.s['location.mockedTitle'],
+              body: context.s['location.mockedBody'],
+            )
           else
             InfoNote(
               icon: 'assets/icons/locate-fixed.svg',
@@ -112,6 +147,13 @@ class _LocationStepState extends ConsumerState<LocationStep> {
               ),
             ),
           ),
+          if (position.accuracyMeters != null)
+            Text(
+              context.s.fmt('location.accuracy', {
+                'm': position.accuracyMeters!.round(),
+              }),
+              style: textTheme.labelMedium!.copyWith(color: colors.textTertiary),
+            ),
           const SizedBox(height: AppSpacing.lg),
           TextField(
             key: const ValueKey('report-address'),
@@ -138,35 +180,51 @@ class _LocationStepState extends ConsumerState<LocationStep> {
               ),
             ),
           ),
-          if (!position.isDemo) ...[
-            const SizedBox(height: AppSpacing.md),
-            TintedButton(
-              label: context.s['location.refresh'],
-              icon: 'assets/icons/locate-fixed.svg',
-              onPressed: controller.locate,
-            ),
-          ],
+          const SizedBox(height: AppSpacing.md),
+          TintedButton(
+            key: const ValueKey('report-refresh-location'),
+            label: context.s['location.refresh'],
+            icon: 'assets/icons/locate-fixed.svg',
+            onPressed: () {
+              if (state.location != LocationStatus.locating) {
+                unawaited(controller.locate());
+              }
+            },
+          ),
         ],
-        if (state.location == LocationStatus.denied ||
-            state.location == LocationStatus.outside) ...[
+        if (failed) ...[
           InfoNote(
             icon: 'assets/icons/pin.svg',
             accent: colors.urgent,
             background: colors.urgentContainer,
-            title: context.s[state.location == LocationStatus.outside
-                ? 'location.outsideTitle'
-                : 'location.deniedTitle'],
-            body: context.s[state.location == LocationStatus.outside
-                ? 'location.outsideBody'
-                : 'location.deniedBody'],
+            title: context.s[failureTitleKey],
+            body: context.s[failureBodyKey],
           ),
           const SizedBox(height: AppSpacing.md),
           TintedButton(
             key: const ValueKey('report-retry-location'),
             label: context.s['common.retry'],
             icon: 'assets/icons/locate-fixed.svg',
-            onPressed: controller.locate,
+            onPressed: () => unawaited(controller.locate()),
           ),
+          if (state.location == LocationStatus.deniedForever) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TintedButton(
+              key: const ValueKey('report-open-app-settings'),
+              label: context.s['location.openSettings'],
+              icon: 'assets/icons/locate-fixed.svg',
+              onPressed: () => unawaited(Geolocator.openAppSettings()),
+            ),
+          ],
+          if (state.location == LocationStatus.serviceOff) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TintedButton(
+              key: const ValueKey('report-open-location-settings'),
+              label: context.s['location.openLocationSettings'],
+              icon: 'assets/icons/locate-fixed.svg',
+              onPressed: () => unawaited(Geolocator.openLocationSettings()),
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           DecoratedBox(
             decoration: BoxDecoration(
