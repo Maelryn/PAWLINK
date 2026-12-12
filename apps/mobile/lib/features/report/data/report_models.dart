@@ -53,14 +53,21 @@ CaseCategory categoryOf(Species species) =>
         ? CaseCategory.livestock
         : CaseCategory.companion;
 
-/// Bundled illustration of a species, or null when none was exported yet (the
-/// picker then shows the paw icon).
+/// Bundled illustration of a species; every pickable species has one.
+/// (`other` has none, so the picker shows the paw icon.)
 String? speciesIllustration(Species species) => switch (species) {
   Species.dog => 'assets/illustrations/dog.png',
   Species.cat => 'assets/illustrations/cat.png',
+  Species.bird => 'assets/illustrations/bird.png',
+  Species.horse => 'assets/illustrations/horse.png',
+  Species.cow => 'assets/illustrations/cow.png',
   Species.sheep => 'assets/illustrations/sheep.png',
+  Species.goat => 'assets/illustrations/goat.png',
+  Species.camel => 'assets/illustrations/camel.png',
+  Species.donkey => 'assets/illustrations/donkey.png',
   Species.rabbit => 'assets/illustrations/rabbit.png',
-  _ => null,
+  Species.chicken => 'assets/illustrations/chicken.png',
+  Species.other => null,
 };
 
 class ConditionTag {
