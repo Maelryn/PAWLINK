@@ -5,7 +5,7 @@
 
 import { GoogleGenAI } from '@google/genai';
 import { existsSync, readFileSync } from 'fs';
-import { extname } from 'path';
+import { basename, extname, join } from 'path';
 import type { AIInput, AIRaw, AIProvider } from './ai.provider';
 import { applySafetyRules } from './safety';
 import { GEMINI_JSON_SCHEMA, GUIDANCE_KEYS, parseGeminiOutput } from './schema';
@@ -32,9 +32,49 @@ const LANG_NAME: Record<'fr' | 'en' | 'ar', string> = {
   ar: 'Modern Standard Arabic',
 };
 
-async function loadPhotoPart(
+type PhotoPart = { inlineData: { mimeType: string; data: string } };
+
+/**
+ * Uploads are stored on this machine (LocalStorageService) and served under
+ * `/photos/<name>`, but the URL handed to a case keeps the host the client
+ * used — `10.0.2.2` from the emulator, which this process usually cannot
+ * reach. When the fetch fails, fall back to the stored file by name.
+ */
+function localPhotoPart(photo: string): PhotoPart | null {
+  let name = '';
+  try {
+    name = basename(new URL(photo).pathname);
+  } catch {
+    name = basename(photo);
+  }
+  if (!name) return null;
+
+  const dirs = [
+    process.env.PHOTOS_DIR,
+    join(process.cwd(), '../Photos'),
+    join(__dirname, '../../../Photos'),
+    join(process.cwd(), 'Photos'),
+  ].filter((d): d is string => Boolean(d));
+
+  for (const dir of new Set(dirs)) {
+    const candidate = join(dir, name);
+    if (existsSync(candidate)) {
+      try {
+        const mimeType = MIME_MAP[extname(candidate).toLowerCase()] || 'image/jpeg';
+        const bytes = readFileSync(candidate);
+        return { inlineData: { mimeType, data: bytes.toString('base64') } };
+      } catch (err) {
+        console.warn('[gemini-provider] Failed to read local photo file:', (err as Error).message);
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+export async function loadPhotoPart(
   photo: string | { data: Buffer | string; mimeType?: string },
-): Promise<{ inlineData: { mimeType: string; data: string } } | null> {
+): Promise<PhotoPart | null> {
   if (!photo) return null;
 
   if (typeof photo === 'object' && photo !== null && 'data' in photo) {
@@ -44,13 +84,34 @@ async function loadPhotoPart(
 
   if (typeof photo === 'string') {
     if (/^https?:\/\//i.test(photo)) {
+      // Our own stored photos (`/photos/<name>`) are already on disk: reading
+      // them directly avoids spending the analyze deadline on a fetch to a
+      // host this process often cannot reach (e.g. 10.0.2.2).
       try {
-        const res = await fetch(photo);
-        if (!res.ok) return null;
-        const mimeType = (res.headers.get('content-type') || 'image/jpeg').split(';')[0];
-        const bytes = Buffer.from(await res.arrayBuffer());
-        return { inlineData: { mimeType, data: bytes.toString('base64') } };
+        if (new URL(photo).pathname.startsWith('/photos/')) {
+          const local = localPhotoPart(photo);
+          if (local) return local;
+        }
+      } catch {
+        /* not a parseable URL — the fetch below will report it */
+      }
+      try {
+        const res = await fetch(photo, { signal: AbortSignal.timeout(2000) });
+        if (res.ok) {
+          const mimeType = (res.headers.get('content-type') || 'image/jpeg').split(';')[0];
+          const bytes = Buffer.from(await res.arrayBuffer());
+          return { inlineData: { mimeType, data: bytes.toString('base64') } };
+        }
+        throw new Error(`HTTP ${res.status}`);
       } catch (err) {
+        const local = localPhotoPart(photo);
+        if (local) {
+          console.warn(
+            '[gemini-provider] Photo URL unreachable, using locally stored file:',
+            (err as Error).message,
+          );
+          return local;
+        }
         console.warn('[gemini-provider] Failed to fetch photo URL:', (err as Error).message);
         return null;
       }
@@ -65,6 +126,7 @@ async function loadPhotoPart(
         return null;
       }
     }
+    return localPhotoPart(photo);
   }
 
   return null;
