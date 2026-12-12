@@ -200,7 +200,7 @@ function prismaStub(options: {
   return { prisma: prisma as unknown as PrismaService, statements, written, delegates };
 }
 
-function service(prisma: unknown, overrides: { geo?: unknown; uploads?: unknown } = {}) {
+function service(prisma: unknown, overrides: { geo?: unknown; uploads?: unknown; ai?: unknown } = {}) {
   const realtime = {
     caseCreated: jest.fn(),
     caseUpdated: jest.fn(),
@@ -221,7 +221,7 @@ function service(prisma: unknown, overrides: { geo?: unknown; uploads?: unknown 
       // Phase 3 extracted the notification write + push into a shared service;
       // cases now delegates to it (the row + socket assertion lives there).
       { notify: async () => ({ id: 'notification-1' }) } as unknown as NotificationsService,
-      { analyze: async () => ({ triage: 'stable', confidence: 0.5, summary: 's', observedSigns: [], safetyAdvice: [], possiblyContagious: false, recommendedHelp: [], suggestedServices: [], suggestedHelpers: [], forcedUrgentByRule: false, disclaimer: 'd', model: 'mock' }) } as unknown as AIService,
+      ((overrides.ai as AIService) ?? { analyze: async () => ({ triage: 'stable', confidence: 0.5, summary: 's', observedSigns: [], safetyAdvice: [], possiblyContagious: false, recommendedHelp: [], suggestedServices: [], suggestedHelpers: [], forcedUrgentByRule: false, disclaimer: 'd', model: 'mock' }) }),
     ),
   };
 }
@@ -304,6 +304,22 @@ describe('create — the trust pipeline wiring', () => {
       status: 429,
     });
     expect(realtime.caseCreated).not.toHaveBeenCalled();
+  });
+
+  it('passes the report language to the AI analysis, defaulting to fr', async () => {
+    const analyze = jest.fn(async () => ({
+      triage: 'stable', confidence: 0.5, summary: 's', observedSigns: [], safetyAdvice: [],
+      possiblyContagious: false, recommendedHelp: [], suggestedServices: [], suggestedHelpers: [],
+      forcedUrgentByRule: false, disclaimer: 'd', model: 'mock',
+    }));
+    const stub = prismaStub({ count: 4, rows: [row()] });
+    const { service: svc } = service(stub.prisma, { ai: { analyze } });
+
+    await svc.create(dto({ lang: 'en' }), USER);
+    expect(analyze).toHaveBeenCalledWith(expect.objectContaining({ lang: 'en' }));
+
+    await svc.create(dto(), USER);
+    expect(analyze).toHaveBeenLastCalledWith(expect.objectContaining({ lang: 'fr' }));
   });
 
   it('lets the 5th through', async () => {

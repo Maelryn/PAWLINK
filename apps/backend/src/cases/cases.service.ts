@@ -261,7 +261,7 @@ export class CasesService {
         location: { lat: dto.location.lat, lng: dto.location.lng },
         count: dto.count,
         baseline: dto.triage,
-        lang: 'fr',
+        lang: dto.lang ?? 'fr',
       });
     } catch (err) {
       // eslint-disable-next-line no-console

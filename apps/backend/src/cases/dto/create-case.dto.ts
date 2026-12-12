@@ -139,6 +139,14 @@ export class CreateCaseDto {
   @IsIn(TRIAGE)
   triage?: (typeof TRIAGE)[number];
 
+  @ApiPropertyOptional({
+    enum: ['fr', 'en', 'ar'],
+    description: 'Language of the AI analysis output (summary, questions, guidance).',
+  })
+  @IsOptional()
+  @IsIn(['fr', 'en', 'ar'])
+  lang?: 'fr' | 'en' | 'ar';
+
   @ApiProperty({ description: 'Where the animal is.', type: CreateCaseLocationDto })
   @ValidateNested()
   @Type(() => CreateCaseLocationDto)
