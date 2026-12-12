@@ -123,7 +123,7 @@ export function TopNav({
               <span className="truncate">{back.label}</span>
             </Link>
           )}
-          <Link href="/" className={cn("items-center gap-2 pe-2", onLanding ? "flex" : "hidden md:flex")} dir="ltr">
+          <Link href="/" className={cn("h-11 items-center gap-2 rounded-full pe-2", onLanding ? "flex" : "hidden md:flex")} dir="ltr">
             <AppIcon className="h-8 w-8" />
             <Wordmark />
           </Link>
@@ -132,7 +132,7 @@ export function TopNav({
             {links.map((l) => {
               const active = pathname.startsWith(l.href);
               return (
-                <Link key={l.href} href={l.href} className={cn("relative rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors", active ? "text-label" : "text-label-2 hover:text-label")}>
+                <Link key={l.href} href={l.href} className={cn("relative inline-flex h-11 items-center rounded-full px-3.5 text-[14px] font-medium transition-colors", active ? "text-label" : "text-label-2 hover:text-label")}>
                   {active && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-black/[0.06] dark:bg-white/10" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                   {l.label}
                 </Link>

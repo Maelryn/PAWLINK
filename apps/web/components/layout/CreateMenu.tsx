@@ -141,7 +141,7 @@ export function CreateFab({ onOpenChange }: { onOpenChange?: (open: boolean) => 
         }}
         onContextMenu={(e) => e.preventDefault()}
         whileTap={{ scale: 0.88 }}
-        className="relative z-[72] flex h-12 w-12 touch-none select-none items-center justify-center rounded-full bg-accent text-white shadow-[0_8px_20px_-6px_var(--accent)] [-webkit-touch-callout:none]"
+        className="relative z-[72] flex h-12 w-12 touch-none select-none items-center justify-center rounded-full bg-accent text-white shadow-[0_8px_20px_-6px_var(--accent)] [-webkit-touch-callout:none] after:absolute after:-inset-2 after:content-['']"
       >
         <motion.span animate={{ rotate: mode ? 45 : 0 }} transition={{ type: "spring", stiffness: 500, damping: 26 }}>
           <Plus className="h-6 w-6" strokeWidth={2.6} />
